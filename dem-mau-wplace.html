@@ -2,100 +2,198 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Đếm Pixel Theo Màu (Wplace)</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 20px; }
-    #result { margin-top: 20px; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
-    .color-box { width: 40px; height: 20px; display: inline-block; border: 1px solid #000; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background-color: #f0f2f5;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      color: #1a73e8;
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    #fileInput {
+      display: block;
+      margin: 0 auto;
+      padding: 10px;
+      font-size: 16px;
+      border: 2px solid #1a73e8;
+      border-radius: 5px;
+      cursor: pointer;
+      background-color: #e8f0fe;
+      transition: background-color 0.3s;
+    }
+
+    #fileInput:hover {
+      background-color: #d2e3fc;
+    }
+
+    #result {
+      margin-top: 30px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 20px;
+      background-color: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid #e0e0e0;
+      padding: 12px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    th {
+      background-color: #1a73e8;
+      color: white;
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8f9fa;
+    }
+
+    tr:hover {
+      background-color: #e8f0fe;
+    }
+
+    .color-box {
+      width: 40px;
+      height: 20px;
+      display: inline-block;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      vertical-align: middle;
+    }
+
+    h3 {
+      color: #333;
+      font-size: 18px;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    /* Responsive design */
+    @media (max-width: 600px) {
+      .container {
+        padding: 15px;
+      }
+
+      th, td {
+        padding: 8px;
+        font-size: 12px;
+      }
+
+      .color-box {
+        width: 30px;
+        height: 15px;
+      }
+    }
   </style>
 </head>
 <body>
-  <h2>Đếm số pixel theo màu trong ảnh (Wplace)</h2>
-  <input type="file" id="fileInput" accept="image/*">
-  <div id="result"></div>
+  <div class="container">
+    <h2>Đếm số pixel theo màu trong ảnh (Wplace)</h2>
+    <input type="file" id="fileInput" accept="image/*">
+    <div id="result"></div>
+  </div>
 
   <script>
     // TODO: Thêm đầy đủ danh sách màu từ bảng wplace (gom từ 8 ảnh)
     const wplaceColors = {
-  // --- Gốc ---
-  "#000000": "Wplace Black",
-  "#3c3c3c": "Wplace Dark Gray",
-  "#787878": "Wplace Gray",
-  "#aaaaaa": "Wplace Medium Gray",
-  "#d2d2d2": "Wplace Light Gray",
-  "#ffffff": "Wplace White",
-
-  // --- Red / Orange / Yellow ---
-  "#600018": "Wplace Deep Red",
-  "#a50e1e": "Wplace Dark Red",
-  "#ed1c24": "Wplace Red",
-  "#fa8072": "Wplace Light Red",
-  "#ff7f27": "Wplace Orange",
-  "#e45c1a": "Wplace Dark Orange",
-  "#f6aa09": "Wplace Gold",
-  "#9c8431": "Wplace Dark Goldenrod",
-  "#c5ad31": "Wplace Goldenrod",
-  "#e8d45f": "Wplace Light Goldenrod",
-  "#f9dd3b": "Wplace Yellow",
-  "#fffabc": "Wplace Light Yellow",
-
-  // --- Green / Olive / Teal ---
-  "#0eb968": "Wplace Dark Green",
-  "#13e67b": "Wplace Green",
-  "#87ff5e": "Wplace Light Green",
-  "#4a6b3a": "Wplace Dark Olive",
-  "#5a944a": "Wplace Olive",
-  "#84c573": "Wplace Light Olive",
-  "#0c816e": "Wplace Dark Teal",
-  "#10ae82": "Wplace Teal",
-  "#13e1be": "Wplace Light Teal",
-
-  // --- Cyan / Blue / Indigo ---
-  "#6cf7f2": "Wplace Cyan",
-  "#0f799f": "Wplace Dark Cyan",
-  "#bbfaf2": "Wplace Light Cyan",
-  "#28509e": "Wplace Dark Blue",
-  "#4093e4": "Wplace Blue",
-  "#7dc7ff": "Wplace Light Blue",
-  "#6b50f6": "Wplace Indigo",
-  "#4d31b8": "Wplace Dark Indigo",
-  "#99b1fb": "Wplace Light Indigo",
-  "#4a4284": "Wplace Dark Slate Blue",
-  "#7a71c4": "Wplace Slate Blue",
-  "#b5aef1": "Wplace Light Slate Blue",
-
-  // --- Purple / Pink ---
-  "#780c99": "Wplace Dark Purple",
-  "#aa38b9": "Wplace Purple",
-  "#e09ff9": "Wplace Light Purple",
-  "#cb007a": "Wplace Dark Pink",
-  "#ec1f80": "Wplace Pink",
-  "#f38da9": "Wplace Light Pink",
-
-  // --- Peach / Brown / Tan / Beige ---
-  "#9b5249": "Wplace Dark Peach",
-  "#d18078": "Wplace Peach",
-  "#fab6a4": "Wplace Light Peach",
-  "#dba463": "Wplace Light Brown",
-  "#7b6352": "Wplace Dark Tan",
-  "#9c846b": "Wplace Tan",
-  "#d6b594": "Wplace Light Tan",
-  "#d18951": "Wplace Dark Beige",
-  "#ffc5a5": "Wplace Light Beige",
-  "#684634": "Wplace Dark Brown",
-  "#95682a": "Wplace Brown",
-  "#f8b277": "Wplace Beige",
-
-  // --- Stone / Slate ---
-  "#6d643f": "Wplace Dark Stone",
-  "#948c6b": "Wplace Stone",
-  "#cdc59e": "Wplace Light Stone",
-  "#333941": "Wplace Dark Slate",
-  "#6d758d": "Wplace Slate",
-  "#b3b9d1": "Wplace Light Slate"
-};
+      // --- Gốc ---
+      "#000000": "Wplace Black",
+      "#3c3c3c": "Wplace Dark Gray",
+      "#787878": "Wplace Gray",
+      "#aaaaaa": "Wplace Medium Gray",
+      "#d2d2d2": "Wplace Light Gray",
+      "#ffffff": "Wplace White",
+      // --- Red / Orange / Yellow ---
+      "#600018": "Wplace Deep Red",
+      "#a50e1e": "Wplace Dark Red",
+      "#ed1c24": "Wplace Red",
+      "#fa8072": "Wplace Light Red",
+      "#ff7f27": "Wplace Orange",
+      "#e45c1a": "Wplace Dark Orange",
+      "#f6aa09": "Wplace Gold",
+      "#9c8431": "Wplace Dark Goldenrod",
+      "#c5ad31": "Wplace Goldenrod",
+      "#e8d45f": "Wplace Light Goldenrod",
+      "#f9dd3b": "Wplace Yellow",
+      "#fffabc": "Wplace Light Yellow",
+      // --- Green / Olive / Teal ---
+      "#0eb968": "Wplace Dark Green",
+      "#13e67b": "Wplace Green",
+      "#87ff5e": "Wplace Light Green",
+      "#4a6b3a": "Wplace Dark Olive",
+      "#5a944a": "Wplace Olive",
+      "#84c573": "Wplace Light Olive",
+      "#0c816e": "Wplace Dark Teal",
+      "#10ae82": "Wplace Teal",
+      "#13e1be": "Wplace Light Teal",
+      // --- Cyan / Blue / Indigo ---
+      "#6cf7f2": "Wplace Cyan",
+      "#0f799f": "Wplace Dark Cyan",
+      "#bbfaf2": "Wplace Light Cyan",
+      "#28509e": "Wplace Dark Blue",
+      "#4093e4": "Wplace Blue",
+      "#7dc7ff": "Wplace Light Blue",
+      "#6b50f6": "Wplace Indigo",
+      "#4d31b8": "Wplace Dark Indigo",
+      "#99b1fb": "Wplace Light Indigo",
+      "#4a4284": "Wplace Dark Slate Blue",
+      "#7a71c4": "Wplace Slate Blue",
+      "#b5aef1": "Wplace Light Slate Blue",
+      // --- Purple / Pink ---
+      "#780c99": "Wplace Dark Purple",
+      "#aa38b9": "Wplace Purple",
+      "#e09ff9": "Wplace Light Purple",
+      "#cb007a": "Wplace Dark Pink",
+      "#ec1f80": "Wplace Pink",
+      "#f38da9": "Wplace Light Pink",
+      // --- Peach / Brown / Tan / Beige ---
+      "#9b5249": "Wplace Dark Peach",
+      "#d18078": "Wplace Peach",
+      "#fab6a4": "Wplace Light Peach",
+      "#dba463": "Wplace Light Brown",
+      "#7b6352": "Wplace Dark Tan",
+      "#9c846b": "Wplace Tan",
+      "#d6b594": "Wplace Light Tan",
+      "#d18951": "Wplace Dark Beige",
+      "#ffc5a5": "Wplace Light Beige",
+      "#684634": "Wplace Dark Brown",
+      "#95682a": "Wplace Brown",
+      "#f8b277": "Wplace Beige",
+      // --- Stone / Slate ---
+      "#6d643f": "Wplace Dark Stone",
+      "#948c6b": "Wplace Stone",
+      "#cdc59e": "Wplace Light Stone",
+      "#333941": "Wplace Dark Slate",
+      "#6d758d": "Wplace Slate",
+      "#b3b9d1": "Wplace Light Slate"
+    };
 
     function rgbToHex(r, g, b) {
       return "#" + [r, g, b].map(x => {
@@ -166,5 +264,3 @@
   </script>
 </body>
 </html>
-
-    
