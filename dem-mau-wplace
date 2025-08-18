@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Đếm Pixel Theo Màu (Wplace)</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    #result { margin-top: 20px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    .color-box { width: 40px; height: 20px; display: inline-block; border: 1px solid #000; }
+  </style>
+</head>
+<body>
+  <h2>Đếm số pixel theo màu trong ảnh (Wplace)</h2>
+  <input type="file" id="fileInput" accept="image/*">
+  <div id="result"></div>
+
+  <script>
+    // TODO: Thêm đầy đủ danh sách màu từ bảng wplace (gom từ 8 ảnh)
+    const wplaceColors = {
+  // --- Gốc ---
+  "#000000": "Wplace Black",
+  "#3c3c3c": "Wplace Dark Gray",
+  "#787878": "Wplace Gray",
+  "#aaaaaa": "Wplace Medium Gray",
+  "#d2d2d2": "Wplace Light Gray",
+  "#ffffff": "Wplace White",
+
+  // --- Red / Orange / Yellow ---
+  "#600018": "Wplace Deep Red",
+  "#a50e1e": "Wplace Dark Red",
+  "#ed1c24": "Wplace Red",
+  "#fa8072": "Wplace Light Red",
+  "#ff7f27": "Wplace Orange",
+  "#e45c1a": "Wplace Dark Orange",
+  "#f6aa09": "Wplace Gold",
+  "#9c8431": "Wplace Dark Goldenrod",
+  "#c5ad31": "Wplace Goldenrod",
+  "#e8d45f": "Wplace Light Goldenrod",
+  "#f9dd3b": "Wplace Yellow",
+  "#fffabc": "Wplace Light Yellow",
+
+  // --- Green / Olive / Teal ---
+  "#0eb968": "Wplace Dark Green",
+  "#13e67b": "Wplace Green",
+  "#87ff5e": "Wplace Light Green",
+  "#4a6b3a": "Wplace Dark Olive",
+  "#5a944a": "Wplace Olive",
+  "#84c573": "Wplace Light Olive",
+  "#0c816e": "Wplace Dark Teal",
+  "#10ae82": "Wplace Teal",
+  "#13e1be": "Wplace Light Teal",
+
+  // --- Cyan / Blue / Indigo ---
+  "#6cf7f2": "Wplace Cyan",
+  "#0f799f": "Wplace Dark Cyan",
+  "#bbfaf2": "Wplace Light Cyan",
+  "#28509e": "Wplace Dark Blue",
+  "#4093e4": "Wplace Blue",
+  "#7dc7ff": "Wplace Light Blue",
+  "#6b50f6": "Wplace Indigo",
+  "#4d31b8": "Wplace Dark Indigo",
+  "#99b1fb": "Wplace Light Indigo",
+  "#4a4284": "Wplace Dark Slate Blue",
+  "#7a71c4": "Wplace Slate Blue",
+  "#b5aef1": "Wplace Light Slate Blue",
+
+  // --- Purple / Pink ---
+  "#780c99": "Wplace Dark Purple",
+  "#aa38b9": "Wplace Purple",
+  "#e09ff9": "Wplace Light Purple",
+  "#cb007a": "Wplace Dark Pink",
+  "#ec1f80": "Wplace Pink",
+  "#f38da9": "Wplace Light Pink",
+
+  // --- Peach / Brown / Tan / Beige ---
+  "#9b5249": "Wplace Dark Peach",
+  "#d18078": "Wplace Peach",
+  "#fab6a4": "Wplace Light Peach",
+  "#dba463": "Wplace Light Brown",
+  "#7b6352": "Wplace Dark Tan",
+  "#9c846b": "Wplace Tan",
+  "#d6b594": "Wplace Light Tan",
+  "#d18951": "Wplace Dark Beige",
+  "#ffc5a5": "Wplace Light Beige",
+  "#684634": "Wplace Dark Brown",
+  "#95682a": "Wplace Brown",
+  "#f8b277": "Wplace Beige",
+
+  // --- Stone / Slate ---
+  "#6d643f": "Wplace Dark Stone",
+  "#948c6b": "Wplace Stone",
+  "#cdc59e": "Wplace Light Stone",
+  "#333941": "Wplace Dark Slate",
+  "#6d758d": "Wplace Slate",
+  "#b3b9d1": "Wplace Light Slate"
+};
+
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map(x => {
+        const hex = x.toString(16).padStart(2, "0");
+        return hex;
+      }).join("");
+    }
+
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const img = new Image();
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+
+        const colorCount = {};
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const hex = rgbToHex(r, g, b).toLowerCase();
+
+          if (wplaceColors[hex]) {
+            if (colorCount[hex]) {
+              colorCount[hex]++;
+            } else {
+              colorCount[hex] = 1;
+            }
+          }
+        }
+
+        // Sắp xếp giảm dần theo số pixel
+        const sorted = Object.entries(colorCount).sort((a, b) => b[1] - a[1]);
+
+        // Xuất kết quả
+        let html = `<h3>Kết quả (${canvas.width * canvas.height} pixel)</h3>`;
+        html += "<table><tr><th>Tên màu</th><th>HEX</th><th>Xem</th><th>Số Pixel</th></tr>";
+
+        for (const [hex, count] of sorted) {
+          const name = wplaceColors[hex] || "Không xác định";
+          html += `<tr>
+            <td>${name}</td>
+            <td>${hex.toUpperCase()}</td>
+            <td><div class="color-box" style="background:${hex}"></div></td>
+            <td>${count}</td>
+          </tr>`;
+        }
+
+        html += "</table>";
+        document.getElementById('result').innerHTML = html;
+      };
+    });
+  </script>
+</body>
+</html>
+
+    
