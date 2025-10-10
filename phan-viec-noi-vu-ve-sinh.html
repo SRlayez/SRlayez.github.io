@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phân Công Việc Nội Vụ Vệ Sinh</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            color: #4a4a8c;
+        }
+        .input-section {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        input[type="date"] {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4a4a8c;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #3a3a6c;
+        }
+        .result {
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f4f4f9;
+        }
+        .fixed {
+            font-weight: bold;
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Phân Công Việc Nội Vụ Vệ Sinh</h1>
+        <div class="input-section">
+            <input type="date" id="dateInput">
+            <button onclick="assignTasks()">Xem Phân Công</button>
+        </div>
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        const startDate = new Date(2025, 9, 11); // October 11, 2025 (months are 0-based)
+        const group1 = ['Duy lớn', 'Dương', 'Đức', 'Hiệp', 'Hiếu'];
+        const group2 = ['Hồng', 'Huy', 'Quốc Hưng', 'Quang Hưng', 'Mạnh'];
+        const tasks = ['Quét nhà', 'Xếp vali', 'Dọn nhà vệ sinh', 'Lau nhà', 'Xếp đồ treo quần áo'];
+
+        function assignTasks() {
+            const inputDateStr = document.getElementById('dateInput').value;
+            if (!inputDateStr) {
+                alert('Vui lòng chọn ngày tháng!');
+                return;
+            }
+
+            const inputDate = new Date(inputDateStr);
+            if (inputDate < startDate) {
+                alert('Ngày phải từ 11/10/2025 trở đi!');
+                return;
+            }
+
+            const daysPassed = Math.floor((inputDate - startDate) / (1000 * 60 * 60 * 24));
+
+            let group, rotations;
+            if (daysPassed % 2 === 0) {
+                group = group1;
+                rotations = Math.floor(daysPassed / 2);
+            } else {
+                group = group2;
+                rotations = Math.floor(daysPassed / 2);
+            }
+
+            const n = group.length;
+            const rotatedGroup = group.slice(- (rotations % n)).concat(group.slice(0, n - (rotations % n)));
+
+            let html = `<p>Ngày: ${inputDateStr}</p>`;
+            html += '<p class="fixed">Duy con: Đổ rác, Xếp dép</p>';
+            html += '<table><tr><th>Người</th><th>Công Việc</th></tr>';
+
+            for (let i = 0; i < n; i++) {
+                html += `<tr><td>${rotatedGroup[i]}</td><td>${tasks[i]}</td></tr>`;
+            }
+
+            html += '</table>';
+
+            document.getElementById('result').innerHTML = html;
+        }
+    </script>
+</body>
+</html>
