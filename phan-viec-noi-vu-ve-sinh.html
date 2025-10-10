@@ -32,13 +32,14 @@
             display: flex;
             justify-content: center;
             margin-bottom: 20px;
+            flex-wrap: wrap;
         }
         input[type="date"] {
             padding: 10px;
             font-size: 16px;
             border: 1px solid #ccc;
             border-radius: 5px;
-            margin-right: 10px;
+            margin: 10px;
         }
         button {
             padding: 10px 20px;
@@ -48,6 +49,7 @@
             border: none;
             border-radius: 5px;
             cursor: pointer;
+            margin: 10px;
         }
         button:hover {
             background-color: #3a3a6c;
@@ -72,39 +74,44 @@
             font-weight: bold;
             color: #007bff;
         }
+        .message {
+            text-align: center;
+            font-weight: bold;
+            color: #ff0000;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>Phân Công Việc Nội Vụ Vệ Sinh</h1>
         <div class="input-section">
+            <button onclick="assignToday()">Việc ngày hôm nay</button>
             <input type="date" id="dateInput">
-            <button onclick="assignTasks()">Xem Phân Công</button>
+            <button onclick="assignSelected()">Chọn ngày</button>
         </div>
         <div class="result" id="result"></div>
     </div>
 
     <script>
-        const startDate = new Date(2025, 9, 11); // October 11, 2025 (months are 0-based)
+        const startDate = new Date(2025, 9, 11); // 11/10/2025
         const group1 = ['Duy lớn', 'Dương', 'Đức', 'Hiệp', 'Hiếu'];
         const group2 = ['Hồng', 'Huy', 'Quốc Hưng', 'Quang Hưng', 'Mạnh'];
         const tasks = ['Quét nhà', 'Xếp vali', 'Dọn nhà vệ sinh', 'Lau nhà', 'Xếp đồ treo quần áo'];
 
-        function assignTasks() {
-            const inputDateStr = document.getElementById('dateInput').value;
-            if (!inputDateStr) {
-                alert('Vui lòng chọn ngày tháng!');
-                return;
-            }
+        function getFormattedDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
 
-            const inputDate = new Date(inputDateStr);
+        function assignTasks(inputDate) {
+            const dateStr = getFormattedDate(inputDate);
             if (inputDate < startDate) {
-                alert('Ngày phải từ 11/10/2025 trở đi!');
-                return;
+                return `<p class="message">Đã hết việc ngày hôm nay</p>`;
             }
 
             const daysPassed = Math.floor((inputDate - startDate) / (1000 * 60 * 60 * 24));
-
             let group, rotations;
             if (daysPassed % 2 === 0) {
                 group = group1;
@@ -117,16 +124,32 @@
             const n = group.length;
             const rotatedGroup = group.slice(- (rotations % n)).concat(group.slice(0, n - (rotations % n)));
 
-            let html = `<p>Ngày: ${inputDateStr}</p>`;
+            let html = `<p>Ngày: ${dateStr}</p>`;
             html += '<p class="fixed">Duy con: Đổ rác, Xếp dép</p>';
-            html += '<table><tr><th>Người</th><th>Công Việc</th></tr>';
+            html += '<table><tr><th>Người</th><th>Công việc</th></tr>';
 
             for (let i = 0; i < n; i++) {
                 html += `<tr><td>${rotatedGroup[i]}</td><td>${tasks[i]}</td></tr>`;
             }
 
             html += '</table>';
+            return html;
+        }
 
+        function assignToday() {
+            const today = new Date();
+            const html = assignTasks(today);
+            document.getElementById('result').innerHTML = html;
+        }
+
+        function assignSelected() {
+            const inputDateStr = document.getElementById('dateInput').value;
+            if (!inputDateStr) {
+                document.getElementById('result').innerHTML = '<p class="message">Vui lòng chọn ngày!</p>';
+                return;
+            }
+            const inputDate = new Date(inputDateStr);
+            const html = assignTasks(inputDate);
             document.getElementById('result').innerHTML = html;
         }
     </script>
