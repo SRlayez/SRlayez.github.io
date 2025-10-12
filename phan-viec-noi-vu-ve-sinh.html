@@ -99,10 +99,16 @@
       z-index: 9;
     }
     #checkedList {
-      margin-top: 20px;
+      margin-top: 40px;
+      padding: 10px;
+      border-top: 2px solid #ccc;
       font-weight: bold;
-      color: green;
     }
+    #checkedList p {
+      margin: 5px 0;
+    }
+    .checked { color: green; }
+    .unchecked { color: red; }
   </style>
 </head>
 <body>
@@ -171,7 +177,8 @@
         rotations = Math.floor(daysPassed / 2);
       }
       const n = group.length;
-      return group.slice(-(rotations % n)).concat(group.slice(0, n - (rotations % n)));
+      const k = rotations % n;
+      return group.slice(n - k).concat(group.slice(0, n - k));
     }
 
     function assignTasks(inputDate) {
@@ -259,18 +266,22 @@
       const todayStr = getFormattedDate(new Date());
       const ref = doc(db, 'checks', todayStr);
       const snap = await getDoc(ref);
-      const div = document.getElementById('checkedList');
+      let checked = [];
       if (snap.exists()) {
-        const checked = snap.data().checked || [];
-        div.innerHTML = checked.map(n => `✅ ${n} đã xem việc hôm nay`).join('<br>');
-      } else {
-        div.innerHTML = '';
+        checked = snap.data().checked || [];
       }
+      const rotatedGroup = getRotatedGroupForDate(new Date());
+      let html = '<h3>Danh sách xem việc hôm nay</h3>';
+      rotatedGroup.forEach(n => {
+        const status = checked.includes(n) ? '✅' : '❌';
+        const className = checked.includes(n) ? 'checked' : 'unchecked';
+        html += `<p class="${className}">${status} ${n}</p>`;
+      });
+      document.getElementById('checkedList').innerHTML = html;
     }
 
-    // Tự động hiển thị việc hôm nay và cập nhật danh sách tên cho hôm nay khi mở trang
+    // Tự động cập nhật danh sách tên và load checked khi mở trang, không hiển thị việc
     window.onload = function() {
-      assignToday();
       const today = new Date();
       const rotatedGroup = getRotatedGroupForDate(today);
       updateNameList(rotatedGroup);
