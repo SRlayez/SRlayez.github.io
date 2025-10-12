@@ -142,11 +142,11 @@
   </div>
 
   <script>
-    // Global functions
+    // Global functions (giữ nguyên như trước)
     function assignToday() {
       console.log('assignToday called');
       const today = new Date();
-      document.getElementById('result').innerHTML = ''; // Clear trước
+      document.getElementById('result').innerHTML = '';
       const html = assignTasks(today);
       document.getElementById('result').innerHTML = html;
     }
@@ -158,7 +158,7 @@
         document.getElementById('result').innerHTML = '<p class="message">Vui lòng chọn ngày!</p>';
         return;
       }
-      document.getElementById('result').innerHTML = ''; // Clear
+      document.getElementById('result').innerHTML = '';
       const inputDate = new Date(inputDateStr + 'T00:00:00');
       const html = assignTasks(inputDate);
       document.getElementById('result').innerHTML = html;
@@ -195,7 +195,7 @@
       }
     }
 
-    // Core logic
+    // Core logic (giữ nguyên)
     const group1 = ['Duy lớn', 'Dương', 'Đức', 'Hiệp', 'Hiếu'];
     const group2 = ['Hồng', 'Huy', 'Quốc Hưng', 'Quang Hưng', 'Mạnh'];
     const tasks = ['Quét nhà', 'Xếp vali', 'Dọn nhà vệ sinh', 'Lau nhà', 'Xếp đồ treo quần áo'];
@@ -292,18 +292,21 @@
       import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
       import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
+      // DÁN CONFIG MỚI VÀO ĐÂY (thay thế toàn bộ object dưới)
       const firebaseConfig = {
-        apiKey: "AIzaSyBmlvBr4tYaMauYtEbV5UsIbPP_pLVCBjE",
-        authDomain: "test-8a701.firebaseapp.com",
-        projectId: "test-8a701",
-        storageBucket: "test-8a701.firebasestorage.app",
-        messagingSenderId: "645924776121",
-        appId: "1:645924776121:web:cbe29084d9cd1bb9179368",
-        measurementId: "G-G7H326PWEK"
+        apiKey: "AIzaSyBmlvBr4tYaMauYtEbV5UsIbPP_pLVCBjE",  // Thay bằng config mới
+        authDomain: "test-8a701.firebaseapp.com",  // Thay
+        projectId: "test-8a701",  // Thay projectId mới
+        storageBucket: "test-8a701.firebasestorage.app",  // Thay
+        messagingSenderId: "645924776121",  // Thay
+        appId: "1:645924776121:web:cbe29084d9cd1bb9179368",  // Thay
+        measurementId: "G-G7H326PWEK"  // Optional
       };
 
       const app = initializeApp(firebaseConfig);
       const db = getFirestore(app);
+
+      console.log('Firebase loaded OK');  // Check console để confirm
 
       window.getCheckedFromDB = async function(todayStr) {
         const ref = doc(db, 'checks', todayStr);
@@ -322,8 +325,6 @@
         closeForm();
         loadChecked();
       };
-
-      console.log('Firebase loaded OK');
     } catch (error) {
       console.error('Firebase load fail:', error);
     }
