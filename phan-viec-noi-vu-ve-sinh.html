@@ -154,26 +154,4 @@
         }
     </script>
 </body>
-</html>DB = async function(todayStr) {
-        const ref = doc(db, 'checks', todayStr);
-        const snap = await getDoc(ref);
-        return snap.exists() ? snap.data().checked || [] : [];
-      };
-
-      window.submitCheckAsync = async function(name) {
-        const todayStr = getFormattedDate(new Date());
-        const checked = await window.getCheckedFromDB(todayStr);
-        if (!checked.includes(name)) {
-          const newChecked = [...checked, name];
-          await setDoc(doc(db, 'checks', todayStr), { date: todayStr, checked: newChecked });
-        }
-        alert('Đã lưu ✔ (DB)');
-        closeForm();
-        loadChecked();
-      };
-    } catch (error) {
-      console.error('Firebase load fail:', error);
-    }
-  </script>
-</body>
 </html>
