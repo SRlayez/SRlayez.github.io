@@ -1,157 +1,274 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phân Công Việc Nội Vụ Vệ Sinh</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f9;
-            color: #333;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-        .container {
-            background-color: #fff;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            max-width: 600px;
-            width: 100%;
-        }
-        h1 {
-            text-align: center;
-            color: #4a4a8c;
-        }
-        .input-section {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-        input[type="date"] {
-            padding: 10px;
-            font-size: 16px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            margin: 10px;
-        }
-        button {
-            padding: 10px 20px;
-            font-size: 16px;
-            background-color: #4a4a8c;
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            margin: 10px;
-        }
-        button:hover {
-            background-color: #3a3a6c;
-        }
-        .result {
-            margin-top: 20px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-        th, td {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-        th {
-            background-color: #f4f4f9;
-        }
-        .fixed {
-            font-weight: bold;
-            color: #007bff;
-        }
-        .message {
-            text-align: center;
-            font-weight: bold;
-            color: #ff0000;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phân Công Việc Nội Vụ Vệ Sinh</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      color: #333;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      background-color: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      max-width: 600px;
+      width: 100%;
+      position: relative;
+    }
+    h1 {
+      text-align: center;
+      color: #4a4a8c;
+    }
+    .input-section {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    input[type="date"] {
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      margin: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #4a4a8c;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 10px;
+    }
+    button:hover {
+      background-color: #3a3a6c;
+    }
+    .result { margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+    th { background-color: #f4f4f9; }
+    .fixed { font-weight: bold; color: #007bff; }
+    .message { text-align: center; font-weight: bold; color: #ff0000; }
+
+    /* Nút check */
+    #checkBtn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background-color: #28a745;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      font-size: 22px;
+      line-height: 45px;
+      text-align: center;
+      cursor: pointer;
+    }
+    #checkBtn:hover { background-color: #218838; }
+
+    /* Form chọn tên */
+    #checkForm {
+      display: none;
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+      z-index: 10;
+      text-align: center;
+    }
+    #overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 9;
+    }
+    #checkedList {
+      margin-top: 20px;
+      font-weight: bold;
+      color: green;
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Phân Công Việc Nội Vụ Vệ Sinh</h1>
-        <div class="input-section">
-            <button onclick="assignToday()">Việc ngày hôm nay</button>
-            <input type="date" id="dateInput">
-            <button onclick="assignSelected()">Chọn ngày</button>
-        </div>
-        <div class="result" id="result"></div>
+  <div class="container">
+    <h1>Phân Công Việc Nội Vụ Vệ Sinh</h1>
+    <div class="input-section">
+      <button onclick="assignToday()">Việc ngày hôm nay</button>
+      <input type="date" id="dateInput">
+      <button onclick="assignSelected()">Chọn ngày</button>
+    </div>
+    <div class="result" id="result"></div>
+
+    <div id="checkBtn" onclick="openForm()">✔</div>
+
+    <div id="overlay" onclick="closeForm()"></div>
+    <div id="checkForm">
+      <h3>Xác nhận đã xem việc hôm nay</h3>
+      <select id="nameSelect">
+        <option value="">-- Chọn tên --</option>
+      </select><br><br>
+      <button onclick="submitCheck()">Xác nhận</button>
+      <button onclick="closeForm()">Hủy</button>
     </div>
 
-    <script>
-        const startDate = new Date(2025, 9, 11); // 11/10/2025
-        const group1 = ['Duy lớn', 'Dương', 'Đức', 'Hiệp', 'Hiếu'];
-        const group2 = ['Hồng', 'Huy', 'Quốc Hưng', 'Quang Hưng', 'Mạnh'];
-        const tasks = ['Quét nhà', 'Xếp vali', 'Dọn nhà vệ sinh', 'Lau nhà', 'Xếp đồ treo quần áo'];
+    <div id="checkedList"></div>
+  </div>
 
-        function getFormattedDate(date) {
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-        function assignTasks(inputDate) {
-            const dateStr = getFormattedDate(inputDate);
-            if (inputDate < startDate) {
-                return `<p class="message">Đã hết việc ngày hôm nay</p>`;
-            }
+    const firebaseConfig = {
+      apiKey: "AIzaSyBmlvBr4tYaMauYtEbV5UsIbPP_pLVCBjE",
+      authDomain: "test-8a701.firebaseapp.com",
+      projectId: "test-8a701",
+      storageBucket: "test-8a701.firebasestorage.app",
+      messagingSenderId: "645924776121",
+      appId: "1:645924776121:web:cbe29084d9cd1bb9179368",
+      measurementId: "G-G7H326PWEK"
+    };
 
-            const daysPassed = Math.floor((inputDate - startDate) / (1000 * 60 * 60 * 24));
-            let group, rotations;
-            if (daysPassed % 2 === 0) {
-                group = group1;
-                rotations = Math.floor(daysPassed / 2);
-            } else {
-                group = group2;
-                rotations = Math.floor(daysPassed / 2);
-            }
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
-            const n = group.length;
-            const rotatedGroup = group.slice(- (rotations % n)).concat(group.slice(0, n - (rotations % n)));
+    const group1 = ['Duy lớn', 'Dương', 'Đức', 'Hiệp', 'Hiếu'];
+    const group2 = ['Hồng', 'Huy', 'Quốc Hưng', 'Quang Hưng', 'Mạnh'];
+    const tasks = ['Quét nhà', 'Xếp vali', 'Dọn nhà vệ sinh', 'Lau nhà', 'Xếp đồ treo quần áo'];
+    const startDate = new Date(2025, 9, 11);
 
-            let html = `<p>Ngày: ${dateStr}</p>`;
-            html += '<p class="fixed">Duy con: Đổ rác, Xếp dép</p>';
-            html += '<table><tr><th>Người</th><th>Công việc</th></tr>';
+    function getFormattedDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
 
-            for (let i = 0; i < n; i++) {
-                html += `<tr><td>${rotatedGroup[i]}</td><td>${tasks[i]}</td></tr>`;
-            }
+    function assignTasks(inputDate) {
+      const dateStr = getFormattedDate(inputDate);
+      if (inputDate < startDate) {
+        return `<p class="message">Đã hết việc ngày hôm nay</p>`;
+      }
 
-            html += '</table>';
-            return html;
-        }
+      const daysPassed = Math.floor((inputDate - startDate) / (1000 * 60 * 60 * 24));
+      let group, rotations;
+      if (daysPassed % 2 === 0) {
+        group = group1;
+        rotations = Math.floor(daysPassed / 2);
+      } else {
+        group = group2;
+        rotations = Math.floor(daysPassed / 2);
+      }
 
-        function assignToday() {
-            const today = new Date();
-            const html = assignTasks(today);
-            document.getElementById('result').innerHTML = html;
-        }
+      const n = group.length;
+      const rotatedGroup = group.slice(- (rotations % n)).concat(group.slice(0, n - (rotations % n)));
 
-        function assignSelected() {
-            const inputDateStr = document.getElementById('dateInput').value;
-            if (!inputDateStr) {
-                document.getElementById('result').innerHTML = '<p class="message">Vui lòng chọn ngày!</p>';
-                return;
-            }
-            const inputDate = new Date(inputDateStr);
-            const html = assignTasks(inputDate);
-            document.getElementById('result').innerHTML = html;
-        }
-    </script>
+      let html = `<p>Ngày: ${dateStr}</p>`;
+      html += '<p class="fixed">Duy con: Đổ rác, Xếp dép</p>';
+      html += '<table><tr><th>Người</th><th>Công việc</th></tr>';
+
+      for (let i = 0; i < n; i++) {
+        html += `<tr><td>${rotatedGroup[i]}</td><td>${tasks[i]}</td></tr>`;
+      }
+
+      html += '</table>';
+      updateNameList(rotatedGroup);
+      loadChecked();
+      return html;
+    }
+
+    function assignToday() {
+      const today = new Date();
+      const html = assignTasks(today);
+      document.getElementById('result').innerHTML = html;
+    }
+
+    function assignSelected() {
+      const inputDateStr = document.getElementById('dateInput').value;
+      if (!inputDateStr) {
+        document.getElementById('result').innerHTML = '<p class="message">Vui lòng chọn ngày!</p>';
+        return;
+      }
+      const inputDate = new Date(inputDateStr);
+      const html = assignTasks(inputDate);
+      document.getElementById('result').innerHTML = html;
+    }
+
+    // ---------- PHẦN CHECK ----------
+    function openForm() {
+      document.getElementById('checkForm').style.display = 'block';
+      document.getElementById('overlay').style.display = 'block';
+    }
+
+    function closeForm() {
+      document.getElementById('checkForm').style.display = 'none';
+      document.getElementById('overlay').style.display = 'none';
+    }
+
+    function updateNameList(names) {
+      const sel = document.getElementById('nameSelect');
+      sel.innerHTML = '<option value="">-- Chọn tên --</option>';
+      names.forEach(n => {
+        const opt = document.createElement('option');
+        opt.value = n;
+        opt.textContent = n;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function submitCheck() {
+      const name = document.getElementById('nameSelect').value;
+      if (!name) { alert('Vui lòng chọn tên'); return; }
+
+      const todayStr = getFormattedDate(new Date());
+      const ref = doc(db, 'checks', todayStr);
+      const snap = await getDoc(ref);
+
+      let checked = [];
+      if (snap.exists()) {
+        checked = snap.data().checked || [];
+      }
+      if (!checked.includes(name)) {
+        checked.push(name);
+        await setDoc(ref, { date: todayStr, checked });
+      }
+
+      alert('Đã lưu ✔');
+      closeForm();
+      loadChecked();
+    }
+
+    async function loadChecked() {
+      const todayStr = getFormattedDate(new Date());
+      const ref = doc(db, 'checks', todayStr);
+      const snap = await getDoc(ref);
+      const div = document.getElementById('checkedList');
+      if (snap.exists()) {
+        const checked = snap.data().checked || [];
+        div.innerHTML = checked.map(n => `✅ ${n} đã xem việc hôm nay`).join('<br>');
+      } else {
+        div.innerHTML = '';
+      }
+    }
+
+    // Tự động hiển thị việc hôm nay khi mở trang
+    window.onload = assignToday;
+  </script>
 </body>
 </html>
