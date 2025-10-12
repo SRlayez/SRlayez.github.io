@@ -160,12 +160,7 @@
       return `${year}-${month}-${day}`;
     }
 
-    function assignTasks(inputDate) {
-      const dateStr = getFormattedDate(inputDate);
-      if (inputDate < startDate) {
-        return `<p class="message">Đã hết việc ngày hôm nay</p>`;
-      }
-
+    function getRotatedGroupForDate(inputDate) {
       const daysPassed = Math.floor((inputDate - startDate) / (1000 * 60 * 60 * 24));
       let group, rotations;
       if (daysPassed % 2 === 0) {
@@ -175,21 +170,27 @@
         group = group2;
         rotations = Math.floor(daysPassed / 2);
       }
-
       const n = group.length;
-      const rotatedGroup = group.slice(- (rotations % n)).concat(group.slice(0, n - (rotations % n)));
+      return group.slice(-(rotations % n)).concat(group.slice(0, n - (rotations % n)));
+    }
+
+    function assignTasks(inputDate) {
+      const dateStr = getFormattedDate(inputDate);
+      if (inputDate < startDate) {
+        return `<p class="message">Đã hết việc ngày hôm nay</p>`;
+      }
+
+      const rotatedGroup = getRotatedGroupForDate(inputDate);
 
       let html = `<p>Ngày: ${dateStr}</p>`;
       html += '<p class="fixed">Duy con: Đổ rác, Xếp dép</p>';
       html += '<table><tr><th>Người</th><th>Công việc</th></tr>';
 
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; i < rotatedGroup.length; i++) {
         html += `<tr><td>${rotatedGroup[i]}</td><td>${tasks[i]}</td></tr>`;
       }
 
       html += '</table>';
-      updateNameList(rotatedGroup);
-      loadChecked();
       return html;
     }
 
@@ -267,8 +268,14 @@
       }
     }
 
-    // Tự động hiển thị việc hôm nay khi mở trang
-    window.onload = assignToday;
+    // Tự động hiển thị việc hôm nay và cập nhật danh sách tên cho hôm nay khi mở trang
+    window.onload = function() {
+      assignToday();
+      const today = new Date();
+      const rotatedGroup = getRotatedGroupForDate(today);
+      updateNameList(rotatedGroup);
+      loadChecked();
+    };
   </script>
 </body>
 </html>
