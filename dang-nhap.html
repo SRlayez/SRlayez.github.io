@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Test đăng nhập</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#0f0b1a;--card:#1a1330;--bd:#4a2f80;--tx:#f1eaff;--mut:#b9a9d9;--ac:#9b5cff;--gold:#f2c76e;--red:#ff6b86;--ok:#5be3a0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;background:radial-gradient(ellipse at 50% 0,#251546,var(--bg) 70%);color:var(--tx);font-family:"Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif}
+.card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:22px;box-shadow:0 0 28px rgba(155,92,255,.3)}
+h1{margin:0 0 14px;font-size:24px;text-align:center;color:var(--gold)}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--bd);background:transparent;color:var(--mut);font:inherit;font-weight:600}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+label{display:block;margin:12px 0 4px;font-size:14px;color:var(--mut)}
+input{width:100%;padding:12px;font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--bd);background:#120a22;color:var(--tx)}
+input:focus{outline:2px solid var(--gold)}
+.btn{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;font:inherit;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(90deg,var(--ac),#c26bff)}
+.btn.g{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.btn:disabled{opacity:.5}
+.msg{min-height:22px;margin-top:12px;font-size:14px;text-align:center}
+.msg.e{color:var(--red)}.msg.o{color:var(--ok)}
+.hi{font-size:22px;text-align:center;margin:6px 0}
+.sub{text-align:center;color:var(--mut);font-size:14px;margin-bottom:8px;word-break:break-all}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🔐 Test đăng nhập</h1>
+
+  <div id="auth">
+    <div class="tabs">
+      <button id="tLogin" class="on" type="button">Đăng nhập</button>
+      <button id="tReg" type="button">Đăng ký</button>
+    </div>
+    <div id="nameBox" class="hide">
+      <label for="dn">Tên hiển thị</label>
+      <input id="dn" autocomplete="nickname">
+    </div>
+    <label for="em">Email</label>
+    <input id="em" type="email" autocomplete="email" inputmode="email">
+    <label for="pw">Mật khẩu</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <div id="pw2Box" class="hide">
+      <label for="pw2">Nhập lại mật khẩu</label>
+      <input id="pw2" type="password" autocomplete="new-password">
+    </div>
+    <button id="go" class="btn" type="button">Đăng nhập</button>
+  </div>
+
+  <div id="home" class="hide">
+    <div class="hi">Xin chào, <b id="who"></b> 👋</div>
+    <div class="sub" id="mail"></div>
+    <label for="nn">Đổi tên hiển thị</label>
+    <input id="nn">
+    <button id="save" class="btn g" type="button">Lưu tên mới</button>
+    <button id="out" class="btn" type="button">Đăng xuất</button>
+  </div>
+
+  <div id="msg" class="msg"></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://qaajhinjbtbpyggnstdz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Jh7m1obj6T1bFeR_-mQIBQ_1PpV6oeF";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+let mode = "login", user = null;
+
+function say(t, ok){ const m=$("msg"); m.textContent=t||""; m.className="msg "+(t?(ok?"o":"e"):""); }
+function vi(err){
+  const m = (err && err.message || "").toLowerCase();
+  if (m.includes("invalid login")) return "Sai email hoặc mật khẩu";
+  if (m.includes("already registered") || m.includes("already been registered")) return "Email này đã được đăng ký";
+  if (m.includes("at least")) return "Mật khẩu tối thiểu 6 ký tự";
+  if (m.includes("rate limit")) return "Thử quá nhiều lần, đợi một lúc rồi thử lại";
+  if (m.includes("valid email") || m.includes("invalid email")) return "Email không hợp lệ";
+  if (m.includes("failed to fetch")) return "Không kết nối được mạng hoặc Supabase";
+  return "Lỗi: " + (err && err.message || "không rõ");
+}
+function setMode(m){
+  mode = m; say("");
+  $("tLogin").classList.toggle("on", m==="login");
+  $("tReg").classList.toggle("on", m==="reg");
+  $("nameBox").classList.toggle("hide", m!=="reg");
+  $("pw2Box").classList.toggle("hide", m!=="reg");
+  $("go").textContent = m==="reg" ? "Tạo tài khoản" : "Đăng nhập";
+  $("pw").autocomplete = m==="reg" ? "new-password" : "current-password";
+}
+$("tLogin").onclick = () => setMode("login");
+$("tReg").onclick = () => setMode("reg");
+
+async function showHome(u){
+  user = u;
+  $("auth").classList.add("hide");
+  $("home").classList.remove("hide");
+  $("mail").textContent = u.email;
+  const { data, error } = await db.from("profiles").select("display_name").eq("id", u.id).maybeSingle();
+  const name = (data && data.display_name) || (u.user_metadata && u.user_metadata.display_name) || "bạn";
+  $("who").textContent = name;
+  $("nn").value = name;
+  if (error) say("Không đọc được profile: " + error.message);
+}
+function showAuth(){
+  user = null;
+  $("home").classList.add("hide");
+  $("auth").classList.remove("hide");
+  $("pw").value = ""; $("pw2").value = "";
+}
+
+$("go").onclick = async () => {
+  const email = $("em").value.trim(), pw = $("pw").value;
+  if (!email || !pw) return say("Nhập đủ email và mật khẩu");
+  $("go").disabled = true; say("Đang xử lý...", true);
+  try {
+    if (mode === "reg") {
+      const name = $("dn").value.trim();
+      if (!name) return say("Nhập tên hiển thị");
+      if (pw.length < 6) return say("Mật khẩu tối thiểu 6 ký tự");
+      if (pw !== $("pw2").value) return say("Hai mật khẩu không giống nhau");
+      const { data, error } = await db.auth.signUp({ email, password: pw, options: { data: { display_name: name } } });
+      if (error) return say(vi(error));
+      if (!data.session) return say("Đã tạo tài khoản. Hãy kiểm tra email để xác nhận.", true);
+      say("Đăng ký thành công!", true);
+    } else {
+      const { error } = await db.auth.signInWithPassword({ email, password: pw });
+      if (error) return say(vi(error));
+      say("");
+    }
+  } catch (e) { say(vi(e)); }
+  finally { $("go").disabled = false; }
+};
+
+$("save").onclick = async () => {
+  const n = $("nn").value.trim();
+  if (!n) return say("Tên không được để trống");
+  const { error } = await db.from("profiles").update({ display_name: n }).eq("id", user.id);
+  if (error) return say("Lưu lỗi: " + error.message);
+  $("who").textContent = n; say("Đã lưu tên mới", true);
+};
+
+$("out").onclick = async () => { await db.auth.signOut(); say("Đã đăng xuất", true); };
+
+db.auth.onAuthStateChange((ev, session) => {
+  if (session && session.user) showHome(session.user); else showAuth();
+});
+db.auth.getSession().then(({ data }) => { if (data.session) showHome(data.session.user); });
+</script>
+</body>
+</html>
