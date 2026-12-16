@@ -118,6 +118,7 @@ $("go").onclick = async () => {
   const email = $("em").value.trim(), pw = $("pw").value;
   if (!email || !pw) return say("Nhập đủ email và mật khẩu");
   $("go").disabled = true; say("Đang xử lý...", true);
+  let done = false;
   try {
     if (mode === "reg") {
       const name = $("dn").value.trim();
@@ -127,14 +128,16 @@ $("go").onclick = async () => {
       const { data, error } = await db.auth.signUp({ email, password: pw, options: { data: { display_name: name } } });
       if (error) return say(vi(error));
       if (!data.session) return say("Đã tạo tài khoản. Hãy kiểm tra email để xác nhận.", true);
-      say("Đăng ký thành công!", true);
+      done = true;
     } else {
       const { error } = await db.auth.signInWithPassword({ email, password: pw });
       if (error) return say(vi(error));
-      say("");
+      done = true;
     }
+    say("Thành công, đang chuyển trang...", true);
+    setTimeout(() => location.href = "index.html", 500);
   } catch (e) { say(vi(e)); }
-  finally { $("go").disabled = false; }
+  finally { if (!done) $("go").disabled = false; }
 };
 
 $("save").onclick = async () => {
