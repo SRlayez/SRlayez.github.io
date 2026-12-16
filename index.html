@@ -4,16 +4,25 @@
 <style id="hideAuth">html{visibility:hidden}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
 <script>
+function showPage(msg){
+  const s = document.getElementById("hideAuth"); if (s) s.remove();
+  if (msg) addEventListener("DOMContentLoaded", () => {
+    const d = document.createElement("div");
+    d.textContent = msg;
+    d.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99;padding:8px;background:#ff5c7a;color:#fff;font:14px sans-serif;text-align:center";
+    document.body.appendChild(d);
+  });
+}
+setTimeout(() => showPage("Không kiểm tra được đăng nhập (quá 3 giây)"), 3000);
 (async () => {
   try {
     const db = supabase.createClient("https://qaajhinjbtbpyggnstdz.supabase.co","sb_publishable_Jh7m1obj6T1bFeR_-mQIBQ_1PpV6oeF");
     const { data } = await db.auth.getSession();
-    if (data.session) document.getElementById("hideAuth").remove();
-    else location.replace("dang-nhap.html");
-  } catch (e) { location.replace("dang-nhap.html"); }
+    if (data.session) showPage(); else location.replace("dang-nhap.html");
+  } catch (e) { showPage("Lỗi kiểm tra đăng nhập: " + e.message); }
 })();
 </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 
   <style>
