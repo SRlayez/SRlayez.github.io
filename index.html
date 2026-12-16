@@ -1,9 +1,21 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Hệ thống bói toán siêu cấp đỉnh cao</title>
 <meta name="claude:search" content="Trò đùa troll bạn bè kiểu web bói toán ma mị: loading nháy ảnh và log tìm file hài hước, menu đoán tuổi, đoán tên, đoán chiều cao, bói ngày nhặt được tiền, tạo tài khoản rồi ra kết quả bựa.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style id="hideAuth">html{visibility:hidden}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<script>
+(async () => {
+  try {
+    const db = supabase.createClient("https://qaajhinjbtbpyggnstdz.supabase.co","sb_publishable_Jh7m1obj6T1bFeR_-mQIBQ_1PpV6oeF");
+    const { data } = await db.auth.getSession();
+    if (data.session) document.getElementById("hideAuth").remove();
+    else location.replace("dang-nhap.html");
+  } catch (e) { location.replace("dang-nhap.html"); }
+})();
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
-<a href="dang-nhap.html">Đăng nhập</a>
+
   <style>
 :root{--bg1:#0b0614;--bg2:#1c0d33;--gold:#f2c76e;--pur:#9b5cff;--tx:#f1eaff;--mut:#b9a9d9;--card:#1a1030;--red:#ff5c7a;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
