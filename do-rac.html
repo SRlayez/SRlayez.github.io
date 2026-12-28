@@ -26,6 +26,9 @@
 .edit-avatar{display:flex;gap:6px;align-items:center;margin:10px 0;background:#eff7ef;color:var(--green);border:1px solid #d5e7d8;width:100%;justify-content:center;font-size:14px}
 .avp{width:112px;height:112px;margin:18px auto;background:#e4f0e7;border-radius:50%;display:grid;place-items:center;overflow:hidden;color:var(--green);font-size:32px;font-weight:800}
 .avp img{width:100%;height:100%;object-fit:cover}.avatar-controls{display:grid;gap:8px}.avatar-controls .actions{margin-top:0}.avatar-remove{background:transparent;color:#9b2925}.avatar-note{font-size:13px;color:var(--muted);text-align:center}
+
+.undo-complete{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff7e9;border:1px solid #efdaba;border-radius:15px;padding:12px 13px;color:#724e19;animation:dialog-in .18s ease both}
+.undo-complete .undo-copy{min-width:0;flex:1}.undo-complete b{display:block;font-size:14px}.undo-complete small{display:block;font-size:12px;color:#876a3d}.undo-complete button{flex:none;background:#f6e3c1;color:#704a11;font-size:14px;padding:9px 12px;white-space:nowrap}
 </style></head>
 <body>
 <main class="wrap">
@@ -35,6 +38,7 @@
 <div id="app" class="hidden">
 <section id="schedule" class="stack">
 <article class="card hero" id="hero" aria-live="polite"></article>
+<div id="undoCompleteBar" class="undo-complete hidden" role="status"><div class="undo-copy"><b>Vừa xác nhận đổ rác</b><small id="undoCompleteNames">Bấm nhầm?</small></div><button data-action="undoComplete" type="button">↶ Hoàn tác</button></div>
 <div id="helpStatus" class="hidden"></div>
 <article class="card" id="queueCard">
 <div class="headrow"><h2>Hàng chờ</h2><button class="editBtn" data-action="editQueue" aria-expanded="true">Xong</button></div>
@@ -46,7 +50,7 @@
 </section>
 <section id="members" class="hidden stack"><div class="card"><div class="headrow"><h2>Thành viên</h2><span class="chip status-good" id="presence"></span></div><div class="membergrid" id="membergrid"></div></div><details class="action-detail"><summary>Cặp gốc</summary><div class="inside"><div id="basePairs" class="queue"></div><p class="sub">Tự ghép lại sau mỗi vòng.</p></div></details></section>
 <section id="logs" class="hidden"><div class="card"><div class="headrow"><h2>Nhật ký</h2><button data-action="export" class="ghost">Xuất dữ liệu</button></div><div id="loglist"></div><button id="moreLogs" class="ghost hidden" data-action="moreLogs">Xem thêm</button></div></section>
-<section id="admin" class="hidden"><div class="card"><h2>Quản lý phòng</h2><p class="sub">Quyền quản trị mở bằng PIN riêng. Đăng xuất để khóa lại.</p><div class="divider"></div><h3>Sửa thao tác nhầm</h3><p class="sub">Giữ nguyên nhật ký cũ.</p><div class="actions"><button class="warn" data-action="undo">Hoàn tác lượt gần nhất</button></div></div></section>
+<section id="admin" class="hidden"><div class="card"><h2>Quản lý phòng</h2><p class="sub">Quyền quản trị mở bằng PIN riêng. Đăng xuất để khóa lại.</p><div class="divider"></div><h3>Sửa thao tác nhầm</h3><p class="sub" id="adminUndoText">Chỉ hoàn tác thay đổi mới nhất. Nhật ký được giữ nguyên.</p><div class="actions"><button class="warn" data-action="undo">↶ Hoàn tác thao tác gần nhất</button></div><div class="divider"></div><h3>Ảnh đại diện thành viên</h3><p class="sub">Đổi hoặc xóa ảnh từng người.</p><div id="adminAvatars" class="membergrid"></div></div></section>
 <div class="footer"><button data-action="refresh">↻ Tải lại</button><button id="adminUnlock" data-action="adminUnlock" class="hidden">Mở quản trị</button><button data-action="logout">Đổi tên / đăng xuất</button></div>
 <nav class="nav" aria-label="Các màn hình"><div class="tabs">
 <button data-tab="schedule" class="active"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 8 1.5 1.5L12 7m2 2h3M8 14h9M8 17h6"/></svg>Lịch lượt</button>
@@ -72,10 +76,10 @@ try{sessionToken=localStorage.getItem(SESSION_KEY)||''}catch{}
 function saveSession(t){sessionToken=t||'';try{if(sessionToken)localStorage.setItem(SESSION_KEY,sessionToken);else localStorage.removeItem(SESSION_KEY)}catch{}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const COLORS=['#d9efca','#d3e5f9','#ffe5b9','#eddbfb','#c8e8e1','#f9d6d1','#d5eedc','#f1e5c6'];
-let pendingWrite=false,writeBlocked=false;
+let pendingWrite=false,writeBlocked=false;let undoInfo=null,undoChecked=null,undoFetchId=0;
 let data=null,activeTab='schedule',busy=false,loading=false,logNext=null,logItems=[];
 let editing=false,selected=null,swapDraft=null,soloDraft=null,drag=null,suppressClickUntil=0,completeGuardUntil=0,dragFrame=0,motionUntil=0,ghostAnimation=null;
-let avatarMap=Object.create(null),avatarLoadedAt=0,avatarLoading=false,avatarSaving=false,avatarDraft=null,avatarGeneration=0;
+let avatarTarget=null,avatarMap=Object.create(null),avatarLoadedAt=0,avatarLoading=false,avatarSaving=false,avatarDraft=null,avatarGeneration=0;
 const names=Object.create(null), initials=id=>names[id]?.split(' ').map(x=>x[0]).join('').slice(0,2)||id;
 // Local preview uses exactly the same transition rules as the authoritative backend.
 const optimistic=(()=>{
@@ -219,13 +223,34 @@ const uuid=()=>crypto.randomUUID();
 const reducedMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canReset=()=>!!(data?.defaultQueue&&(data.me.admin||!data.state.done.includes(data.me.id))&&JSON.stringify(data.defaultQueue)!==JSON.stringify(data.state.queue));
 const spinner='<span class="spinner" aria-hidden="true"></span>';
-const writeSelector='[data-pair-grip],[data-swap-person],button[data-action="complete"],button[data-action="soloDrop"],button[data-action="confirmSolo"],button[data-action="cancelSolo"],button[data-action="confirmSwap"],button[data-action="presence"],button[data-action="move"],button[data-action="resetRemaining"],button[data-action="undo"],button[data-action="helpAccept"],button[data-action="helpCancel"],button[data-action="logout"],button[data-action="adminUnlock"]';
+const writeSelector='button[data-action="undoComplete"],[data-pair-grip],[data-swap-person],button[data-action="complete"],button[data-action="soloDrop"],button[data-action="confirmSolo"],button[data-action="cancelSolo"],button[data-action="confirmSwap"],button[data-action="presence"],button[data-action="move"],button[data-action="resetRemaining"],button[data-action="undo"],button[data-action="helpAccept"],button[data-action="helpCancel"],button[data-action="logout"],button[data-action="adminUnlock"]';
 function syncWriteLock(){
  document.querySelectorAll(writeSelector).forEach(el=>{
   const locked=pendingWrite||(el.dataset.action!=='logout'&&(writeBlocked||Date.now()<motionUntil));
   if(locked){if(!el.hasAttribute('data-lock-prev'))el.setAttribute('data-lock-prev',el.disabled?'1':'0');el.disabled=true;el.classList.add('lock-save')}
-  else if(el.hasAttribute('data-lock-prev')){el.disabled=el.getAttribute('data-lock-prev')==='1';el.removeAttribute('data-lock-prev');el.classList.remove('lock-save')}
+  else if(el.hasAttribute('data-lock-prev')){el.disabled=el.dataset.action==='undo'?!(data?.me.admin&&undoInfo?.canAdminUndo&&undoInfo.revision===data.revision&&undoInfo.admin):el.getAttribute('data-lock-prev')==='1';el.removeAttribute('data-lock-prev');el.classList.remove('lock-save')}
  });
+}
+function canUndoNow(){return !!(data&&undoInfo?.canUndo&&undoInfo.revision===data.revision&&undoInfo.person===data.me.id&&undoInfo.admin===data.me.admin)}
+function renderUndo(){
+ const show=canUndoNow()&&!pendingWrite&&!writeBlocked;
+ $('undoCompleteBar').classList.toggle('hidden',!show);
+ if(show)$('undoCompleteNames').textContent=(undoInfo.members||[]).map(n=>names[n]||n).join(' + ')||'Bấm nhầm?';
+ const adminUndo=actionButton('undo'),adminReady=!!(data?.me.admin&&undoInfo?.canAdminUndo&&undoInfo.revision===data.revision&&undoInfo.admin);
+ if(adminUndo)adminUndo.disabled=!adminReady||pendingWrite||writeBlocked;
+ $('adminUndoText').textContent=adminReady?(undoInfo.adminText||'Thay đổi mới nhất có thể hoàn tác.'):'Chỉ hoàn tác thay đổi mới nhất. Nhật ký được giữ nguyên.';
+}
+async function checkUndo(force=false){
+ if(!data||!sessionToken||pendingWrite)return;
+ const token=sessionToken,revision=data.revision,person=data.me.id,admin=data.me.admin,key=person+':'+admin+':'+revision;
+ if(!force&&undoChecked===key)return;
+ undoChecked=key;const id=++undoFetchId;
+ try{
+  const {res,json}=await request('undoInfo?revision='+revision);
+  if(id!==undoFetchId||sessionToken!==token||data?.revision!==revision||data?.me.id!==person||data?.me.admin!==admin)return;
+  if(res.ok&&json.revision===revision){undoInfo={revision,person,admin,canUndo:json.canUndo===true,members:json.members,canAdminUndo:json.canAdminUndo===true,adminText:json.adminText};renderUndo();syncWriteLock()}
+  else undoChecked=null;
+ }catch{if(id===undoFetchId)undoChecked=null}
 }
 function updatePendingCount(){if(!data)return;const el=$('progressCount');if(el){el.textContent=data.state.done.length+'/8 '+(pendingWrite?'đang cập nhật':'đã xong');el.classList.toggle('pending-progress',pendingWrite)}}
 function saveStatus(on,msg='Đang lưu thay đổi...'){$('saveBanner').classList.toggle('hidden',!on);$('saveBannerText').textContent=msg}
@@ -246,7 +271,7 @@ async function request(path,body){
 }
 function showAuth(content){$('auth').innerHTML=content;$('auth').classList.remove('hidden');$('app').classList.add('hidden')}
 function showLogin(msg='',requireCode=false,oldName=''){
- avatarGeneration++;avatarMap=Object.create(null);avatarLoadedAt=0;if($('avatarDialog').open)$('avatarDialog').close();
+ undoInfo=null;undoChecked=null;undoFetchId++;renderUndo();avatarGeneration++;avatarMap=Object.create(null);avatarLoadedAt=0;if($('avatarDialog').open)$('avatarDialog').close();
  $('identity').textContent='';sync(false,'Chưa đăng nhập');data=null;activeTab='schedule';editing=false;selected=null;soloDraft=null;writeBlocked=false;saveStatus(false);
  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='schedule'));
  ['schedule','members','logs','admin'].forEach(x=>$(x).classList.toggle('hidden',x!=='schedule'));
@@ -261,7 +286,7 @@ async function unlockAdmin(){
  busy=true;const submit=$('adminForm').querySelector('button[type=submit]');submit.disabled=true;submit.innerHTML=spinner+' Đang kiểm tra...';try{const {res,json}=await request('admin',{pin});if(!res.ok){$('pinError').textContent=json.error||'Không mở được quyền.';return}saveSession(json.token);$('adminDialog').close();$('adminPin').value='';apply(json);toast('Đã mở quyền quản trị')}catch(e){$('pinError').textContent=e.message}finally{busy=false;submit.disabled=false;submit.textContent='Mở quyền'}
 }
 document.addEventListener('submit',e=>{if(e.target.id==='loginForm'){e.preventDefault();login()}if(e.target.id==='adminForm'){e.preventDefault();unlockAdmin()}});
-function apply(v){if(!v.state)return;if(data&&(data.revision!==v.revision||data.me.id!==v.me.id||data.me.admin!==v.me.admin)){resetDrag();selected=null;closeSwap();soloDraft=null;}data=v;v.members.forEach(m=>names[m.id]=m.name);$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('adminTab').classList.toggle('hidden',!v.me.admin);$('adminUnlock').classList.toggle('hidden',v.me.admin||v.me.id!=='A');render();sync(true,'Đã đồng bộ');loadAvatars();}
+function apply(v){if(!v.state)return;if(data&&(data.revision!==v.revision||data.me.id!==v.me.id||data.me.admin!==v.me.admin)){resetDrag();selected=null;closeSwap();soloDraft=null;}data=v;v.members.forEach(m=>names[m.id]=m.name);$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('adminTab').classList.toggle('hidden',!v.me.admin);$('adminUnlock').classList.toggle('hidden',v.me.admin||v.me.id!=='A');render();sync(true,'Đã đồng bộ');loadAvatars();checkUndo();}
 async function refresh(force=false){
  if(loading||busy||drag||!sessionToken){if(!sessionToken&&!$('loginForm'))showLogin();return}loading=true;
  const tokenAtStart=sessionToken;
@@ -280,7 +305,7 @@ async function refresh(force=false){
    const before=completedElsewhere?captureQueue():null;
    apply(json);if(before)animateQueue(before,{type:'complete'});
   }else sync(true,'Đã đồng bộ');
-  syncWriteLock();notice('');loadAvatars(force);
+  syncWriteLock();notice('');loadAvatars(force);checkUndo(force);
   if(changed&&activeTab==='logs')await loadLogs(true);
  }catch(e){if(data){sync(false,'Chưa đồng bộ');notice('Không tải được dữ liệu mới: '+e.message+' · Lịch đang hiển thị là bản gần nhất.')}else showAuth('<h2>Chưa kết nối được phòng</h2><p class="sub">'+esc(e.message)+'</p><p style="margin-top:15px"><button class="primary" data-action="refresh">Thử lại</button></p>')}
  finally{loading=false}
@@ -308,17 +333,19 @@ async function loadAvatars(force=false){
 }
 function renderAvatarDialog(){
  if(!data)return;
- const original=avatarMap[data.me.id],image=avatarDraft===null?original:avatarDraft;
- $('avatarPreview').innerHTML=validAvatar(image)?'<img alt="Xem trước ảnh" src="'+image+'">':esc(initials(data.me.id));
+ const target=avatarTarget||data.me.id,original=avatarMap[target],image=avatarDraft===null?original:avatarDraft;
+ $('avatarTitle').textContent='Ảnh đại diện · '+names[target];
+ $('avatarPreview').innerHTML=validAvatar(image)?'<img alt="Xem trước ảnh" src="'+image+'">':esc(initials(target));
  actionButton('saveAvatar').disabled=avatarSaving||!validAvatar(avatarDraft);
  actionButton('pickAvatar').disabled=avatarSaving;
  actionButton('cancelAvatar').disabled=avatarSaving;
  actionButton('removeAvatar').disabled=avatarSaving||!original;
  actionButton('removeAvatar').classList.toggle('hidden',!original);
 }
-function openAvatar(){
+function openAvatar(person){
  if(!data||avatarSaving)return;
- avatarDraft=null;$('avatarError').textContent='';renderAvatarDialog();$('avatarDialog').showModal();
+ person=person||data.me.id;if(!data.members.some(m=>m.id===person)||person!==data.me.id&&!data.me.admin)return;
+ avatarTarget=person;avatarDraft=null;$('avatarError').textContent='';renderAvatarDialog();$('avatarDialog').showModal();
  loadAvatars(true);
 }
 async function resizeAvatar(file){
@@ -344,10 +371,11 @@ $('avatarInput').addEventListener('change',async e=>{
 $('avatarDialog').addEventListener('cancel',e=>{if(avatarSaving)e.preventDefault()});
 async function saveAvatar(image){
  if(avatarSaving||!data)return;
- avatarSaving=true;avatarGeneration++;const token=sessionToken,id=data.me.id;
+ const id=avatarTarget||data.me.id;if(id!==data.me.id&&!data.me.admin)return;
+ avatarSaving=true;avatarGeneration++;const token=sessionToken;
  renderAvatarDialog();$('avatarError').textContent='Đang lưu ảnh…';
  try{
-  const {res,json}=await request('avatars',{image});
+  const {res,json}=await request('avatars',id===data.me.id?{image}:{person:id,image});
   if(token!==sessionToken)return;
   if(!res.ok||!json.ok||json.person!==id)throw Error(json.error||'Không lưu được ảnh.');
   if(validAvatar(json.image))avatarMap[id]=json.image;else delete avatarMap[id];
@@ -451,7 +479,7 @@ function render(){
  $('presence').textContent=(8-s.absent.length)+'/8 có mặt';
  $('membergrid').innerHTML='<button class="edit-avatar" data-action="editAvatar">＋ '+(avatarMap[data.me.id]?'Đổi ảnh đại diện':'Thêm ảnh đại diện')+'</button>'+data.members.map(m=>{const n=m.id;return '<article class="member">'+avatars([n])+'<div class="info"><b>'+esc(m.name)+(data.me.id===n?' · Bạn':'')+'</b><small>'+s.totals[n]+' công · '+s.extra[n]+' hỗ trợ</small><small>'+(done(n)?'✓ Đã xong vòng':'Chưa xong vòng')+'</small></div><div class="right"><span class="chip '+(absent(n)?'status-wait':'status-good')+'">'+(absent(n)?'Vắng':'Có mặt')+'</span>'+(permitted(n)?'<button data-action="presence" data-person="'+n+'" class="'+(absent(n)?'primary':'ghost')+'">'+(absent(n)?'Có mặt lại':'Báo vắng')+'</button>':'')+'</div></article>'}).join('');
  $('basePairs').innerHTML=s.base.map(q=>'<div class="turn">'+avatars(q)+'<b>'+esc(label(q))+'</b></div>').join('');
- updatePendingCount();syncWriteLock();
+ updatePendingCount();renderUndo();syncWriteLock();
 }
 function closeSwap(){swapDraft=null;const dialog=$('swapDialog');if(dialog.open)dialog.close()}
 function previewSwap(a,b){
@@ -579,17 +607,21 @@ async function loadLogs(reset){
  if(reset&&!logItems.length)$('loglist').innerHTML='<div class="log-loading">'+spinner+' Đang tải nhật ký...</div>';
  try{const {res,json}=await request('logs'+(!reset&&logNext?'?before='+logNext:''));if(!res.ok)throw new Error(json.error);logItems=reset?json.items:[...logItems,...json.items];logNext=json.next;renderLogs()}catch(e){if(!logItems.length)$('loglist').innerHTML='<p class="empty">Chưa tải được nhật ký. Bấm Tải lại để thử lại.</p>';toast(e.message)}
 }
-async function loadAdmin(){}
+async function loadAdmin(){
+ if(!data?.me.admin)return;
+ $('adminAvatars').innerHTML=data.members.map(m=>'<article class="member">'+avatars([m.id])+'<div class="info"><b>'+esc(m.name)+'</b></div><button class="ghost" data-action="adminAvatar" data-person="'+m.id+'">Đổi / xóa ảnh</button></article>').join('');
+ renderUndo();checkUndo(true);loadAvatars(true);
+}
 async function mutate(action){
  if(busy||pendingWrite||writeBlocked||!data||Date.now()<motionUntil)return;
  const confirmedBefore=data,tokenAtStart=sessionToken,body={action,revision:confirmedBefore.revision,requestId:uuid()};
- const animate=['move','swap','resetRemaining','complete','solo','helpAccept'].includes(action.type)&&activeTab==='schedule';
+ const animate=['move','swap','resetRemaining','complete','solo','helpAccept','undoComplete'].includes(action.type)&&activeTab==='schedule';
  const positions=animate?captureQueue():null,movedKey=action.type==='move'?confirmedBefore.state.queue[action.index]?.slice().sort().join(''):null;
  let projected=null,refreshLogs=false;
- busy=true;pendingWrite=true;saveStatus(true);sync(false,'Đang lưu...',true);
+ busy=true;pendingWrite=true;renderUndo();saveStatus(true);sync(false,'Đang lưu...',true);
  try{
   // A visual preview only: server still checks every rule, revision and permission.
-  if(action.type!=='undo'){
+  if(!['undo','undoComplete'].includes(action.type)){
    try{projected=optimistic.transition(confirmedBefore.state,action,confirmedBefore.me.id,confirmedBefore.me.admin).state}catch{}
   }
   if(projected){
@@ -613,6 +645,10 @@ async function mutate(action){
   }else{
    data=confirmedBefore;apply(json);if(!projected&&animate)animateQueue(positions,action,movedKey);
   }
+  if(['complete','solo','helpAccept'].includes(action.type)&&json.event){
+   undoFetchId++;undoInfo={revision:json.revision,person:json.me.id,admin:json.me.admin,canUndo:true,members:json.event.members||[],canAdminUndo:json.me.admin,adminText:json.event.text};undoChecked=json.me.id+':'+json.me.admin+':'+json.revision;
+  }
+  if(action.type==='undoComplete')undoInfo=null;
   notice('');toast(json.event?.text||'Đã cập nhật');refreshLogs=activeTab==='logs';
  }catch(e){
   // A timeout/network error may have happened after a real commit. Never retry with a new ID.
@@ -627,7 +663,7 @@ async function mutate(action){
    sync(false,'Chưa đồng bộ');notice('Chưa xác định được kết quả lưu. Tải lại để đồng bộ trước khi thao tác tiếp.');toast('Chưa xác nhận. Tải lại nhé.');
   }
  }finally{
-  busy=false;pendingWrite=false;saveStatus(false);updatePendingCount();syncWriteLock();document.querySelectorAll('.move-pending').forEach(b=>b.classList.remove('move-pending'));
+  busy=false;pendingWrite=false;saveStatus(false);updatePendingCount();renderUndo();syncWriteLock();checkUndo();document.querySelectorAll('.move-pending').forEach(b=>b.classList.remove('move-pending'));
   if(refreshLogs)loadLogs(true);
  }
 }
@@ -650,6 +686,7 @@ document.addEventListener('click',async e=>{
  if(!data)return;
  switch(type){
  case 'editAvatar':return openAvatar();
+ case 'adminAvatar':if(data.me.admin)return openAvatar(n);return;
  case 'pickAvatar':return $('avatarInput').click();
  case 'cancelAvatar':if(!avatarSaving)$('avatarDialog').close();return;
  case 'saveAvatar':if(validAvatar(avatarDraft))return saveAvatar(avatarDraft);return;
@@ -676,7 +713,8 @@ document.addEventListener('click',async e=>{
  }
  case 'helpAccept':if(confirm('Xác nhận hai người đã đổ rác cùng?'))return mutate({type});break;
  case 'helpCancel':return mutate({type});
- case 'undo':if(confirm('Phục hồi trạng thái trước thay đổi lịch gần nhất? Nhật ký cũ vẫn được giữ.'))return mutate({type});break;
+ case 'undoComplete':if(canUndoNow()&&!busy&&!writeBlocked&&Date.now()>=motionUntil)return mutate({type});return;
+ case 'undo':if(!data.me.admin||!undoInfo?.canAdminUndo||undoInfo.revision!==data.revision||busy||writeBlocked)return;if(confirm('Phục hồi trạng thái trước thay đổi lịch gần nhất? Nhật ký cũ vẫn được giữ.'))return mutate({type});break;
  case 'moreLogs':return loadLogs(false);
  case 'export':return exportLogs();
 
