@@ -14,6 +14,13 @@
 #soloDock{margin-top:12px;min-height:66px}.solo-drop{border:1.5px dashed #9ac6aa;border-radius:15px;background:#f4faf5;padding:4px;transition:border-color .18s,background .18s,box-shadow .18s}.solo-drop .solo-zone-btn{display:flex;align-items:center;gap:11px;width:100%;min-height:58px;background:transparent;text-align:left;padding:9px 12px;font-weight:700;color:var(--green)}.solo-icon{flex:none;width:36px;height:36px;border-radius:12px;background:#e0f1e4;display:grid;place-items:center;color:var(--green);font-size:23px}.solo-zone-text{flex:1;min-width:0}.solo-zone-text b{display:block;font-size:16px}.solo-zone-text small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:2px}.solo-drop.is-ready{border:2px solid #81bc91;background:#f1f8f1}.solo-drop.solo-hover{border:2px solid #16814e;background:#cef0d4;box-shadow:0 0 0 4px #9fdbab65,0 8px 22px #215d3b1c}.solo-drop.solo-hover .solo-icon{background:#16814e;color:white;transform:scale(1.06)}.solo-drop.solo-unavailable{opacity:.55}.solo-drop .solo-staged{display:flex;align-items:center;gap:9px;padding:7px 9px}.solo-drop .solo-staged .avatar{width:38px;height:38px;font-size:15px}.solo-drop .solo-staged b{font-size:16px;display:block}.solo-drop .solo-staged small{font-size:12px;color:var(--muted)}.solo-drop .solo-actions{display:flex;gap:8px;padding:4px 7px 7px}.solo-drop .solo-actions button{flex:1;min-width:0;font-size:14px}.solo-drop .solo-actions button.primary{flex:2}.solo-drop .solo-staged{animation:solo-arrive .25s cubic-bezier(.2,.85,.25,1.08) both}@keyframes solo-arrive{from{transform:translateY(8px) scale(.96);opacity:.25}to{transform:none;opacity:1}}.solo-dragging #soloDrop{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(620px,calc(100% - 32px));z-index:12;background:#f6fbf6;box-shadow:0 8px 26px #203e3038;border:2px dashed #7eb58d}.solo-dragging #soloDrop.solo-hover{background:#cdeed4;border-style:solid;border-color:#17804e}.solo-dragging #soloDrop.solo-hover .solo-zone-btn{color:#15582f}.solo-dragging #soloDrop .solo-actions{display:none}.solo-dragging #soloDrop .solo-staged{opacity:.6}.solo-dragging #soloDock{min-height:70px}.person-chip.solo-selected{border:2px dashed #288752;background:#eef7ef}.person-chip.solo-selected>*{opacity:.62}.solo-drop .solo-zone-btn:focus-visible{outline-offset:0}
 
 .spinner{display:inline-block;width:15px;height:15px;flex:none;border:2px solid #bedbc6;border-top-color:#197247;border-radius:50%;vertical-align:-3px;animation:spinning .8s linear infinite}.spinner.big{width:30px;height:30px;border-width:3px;vertical-align:middle}.primary .spinner{border-color:#ffffff65;border-top-color:white}.load-box{display:flex;align-items:center;gap:12px;min-height:88px}.load-box .spinner{width:31px;height:31px;border-width:3px}.save-banner{position:fixed;z-index:22;bottom:calc(83px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:12px 17px;background:#fff;color:#1a5136;border:1px solid #afcfb7;box-shadow:0 5px 22px #0002;border-radius:999px;font-weight:700;font-size:14px;max-width:calc(100vw - 24px);white-space:nowrap}.save-banner .spinner{width:18px;height:18px}.login-warning{margin:12px 0 2px;background:#fff5df;border:1px solid #f2e3b7;padding:10px 12px;border-radius:10px;color:#7b5518;font-size:13px;line-height:1.45}.pending-progress{color:#a16620!important}.status .spinner{width:11px;height:11px;border-width:1.5px;vertical-align:-1px}.lock-save{opacity:.65!important;cursor:wait!important}.log-loading{display:flex;gap:8px;align-items:center;color:var(--muted);padding:15px 0;font-size:14px}@keyframes spinning{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spinner{animation:none!important}}
+
+/* Drag whole pairs using the separate six-dot grip. */
+.pair-grip{flex:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:32px;min-height:44px;padding:5px 1px;background:transparent;color:#618171;border-radius:10px}
+.pair-grip svg{width:19px;height:23px;fill:currentColor}.pair-grip .num{width:auto}.pair-grip:active:not(:disabled){background:#d9eddf;color:#126b47;cursor:grabbing}
+.pair-grip:disabled{opacity:.45}.turn.pair-candidate{border:1.5px dashed #91bc9b;padding:7.5px}.turn.pair-source,.turn.pair-displaced{background:#eef5ee;border:1.5px dashed #8db69a;padding:7.5px}.turn.pair-source>*{opacity:.22}.turn.pair-displaced>*{opacity:0}.turn.pair-hover{outline:2px solid #45a16c;outline-offset:1px;background:#d4efdc}
+.drag-ghost.pair-ghost{display:flex;flex-direction:row;justify-content:stretch;align-items:stretch;gap:6px;padding:8px;background:#f7fbf7;border-radius:14px;box-sizing:border-box}.pair-ghost .pair-chips{flex:1}.pair-ghost .person-chip{box-shadow:none}.pair-ghost .move-stack{display:grid;gap:4px;flex:none}.pair-ghost .pair-grip{align-self:stretch}.pair-ghost.exchange-ghost{box-shadow:0 4px 12px #20492d24}.pair-ghost button{pointer-events:none}
+@media(max-width:350px){.pair-grip{width:26px}.pair-grip svg{width:16px}.turn.edit-row{gap:4px}}@media(min-width:760px){.pair-ghost .move-stack{display:flex;align-items:center}}
 </style></head>
 <body>
 <main class="wrap">
@@ -45,7 +52,7 @@
 </div>
 </main>
 <dialog id="swapDialog" class="dialog" aria-labelledby="swapTitle"><h2 id="swapTitle">Đổi cặp?</h2><p class="sub" id="swapNames"></p><div class="swap-preview" id="swapPreview"></div><div class="actions"><button class="ghost" data-action="cancelSwap">Hủy</button><button class="primary" data-action="confirmSwap">Xác nhận đổi</button></div></dialog>
-<dialog id="adminDialog" class="dialog" aria-labelledby="pinTitle"><h2 id="pinTitle">PIN quản trị</h2><form id="adminForm"><input id="adminPin" type="password" autocomplete="current-password" aria-label="PIN quản trị" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:12px"><p class="sub" id="pinError" role="alert"></p><div class="actions"><button type="button" class="ghost" data-action="closeAdmin">Hủy</button><button class="primary" type="submit">Mở quyền</button></div></form></dialog>
+<dialog id="adminDialog" class="dialog" aria-labelledby="pinTitle"><h2 id="pinTitle">PIN quản trị</h2><form id="adminForm"><input id="adminPin" type="password" autocomplete="current-password" aria-label="PIN quản trị" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:12px"><button type="button" data-action="togglePin" class="ghost" aria-pressed="false" style="min-height:36px;font-size:13px;width:100%;margin-top:6px">Hiện PIN</button><p class="sub" id="pinError" role="alert"></p><div class="actions"><button type="button" class="ghost" data-action="closeAdmin">Hủy</button><button class="primary" type="submit">Mở quyền</button></div></form></dialog>
 <div id="dragGhost" class="drag-ghost hidden" aria-hidden="true"></div><div id="saveBanner" class="save-banner hidden" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="saveBannerText">Đang lưu...</span></div><div id="toast" class="toast hidden" role="status"></div><script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -148,7 +155,7 @@ function transition(input,a,actor,isAdmin=false){
       break;
     }
     case 'move':{
-      const i=a.index,j=i+a.direction;must(Number.isInteger(i)&&[-1,1].includes(a.direction)&&s.queue[i]&&s.queue[j],'Không còn lượt để đổi vị trí');
+      const i=a.index,j=i+a.direction;must(Number.isInteger(i)&&Number.isInteger(a.direction)&&a.direction!==0&&s.queue[i]&&s.queue[j],'Không còn lượt để đổi vị trí');
       const x=s.queue[i],y=s.queue[j];must(ready(s,x)&&ready(s,y),'Chỉ đổi thứ tự giữa các cặp đủ người');allow(...x,...y);
       [s.queue[i],s.queue[j]]=[y,x];members=[...x,...y];text='Đổi thứ tự '+label(x)+' và '+label(y)+'.';break;
     }
@@ -204,7 +211,7 @@ const uuid=()=>crypto.randomUUID();
 const reducedMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canReset=()=>!!(data?.defaultQueue&&(data.me.admin||!data.state.done.includes(data.me.id))&&JSON.stringify(data.defaultQueue)!==JSON.stringify(data.state.queue));
 const spinner='<span class="spinner" aria-hidden="true"></span>';
-const writeSelector='[data-swap-person],button[data-action="complete"],button[data-action="soloDrop"],button[data-action="confirmSolo"],button[data-action="cancelSolo"],button[data-action="confirmSwap"],button[data-action="presence"],button[data-action="move"],button[data-action="resetRemaining"],button[data-action="undo"],button[data-action="helpAccept"],button[data-action="helpCancel"],button[data-action="logout"],button[data-action="adminUnlock"]';
+const writeSelector='[data-pair-grip],[data-swap-person],button[data-action="complete"],button[data-action="soloDrop"],button[data-action="confirmSolo"],button[data-action="cancelSolo"],button[data-action="confirmSwap"],button[data-action="presence"],button[data-action="move"],button[data-action="resetRemaining"],button[data-action="undo"],button[data-action="helpAccept"],button[data-action="helpCancel"],button[data-action="logout"],button[data-action="adminUnlock"]';
 function syncWriteLock(){
  document.querySelectorAll(writeSelector).forEach(el=>{
   const locked=pendingWrite||(el.dataset.action!=='logout'&&(writeBlocked||Date.now()<motionUntil));
@@ -273,6 +280,10 @@ function avatars(p){return '<div class="avatars">'+p.map(n=>'<span class="avatar
 const actionButton=type=>document.querySelector('button[data-action="'+type+'"]');
 const slotOf=n=>data?.state.queue.find(q=>q.includes(n));
 function canSwap(a,b){const qa=slotOf(a),qb=slotOf(b);return !!(a!==b&&qa&&qb&&qa!==qb&&permitted(...qa,...qb))}
+function canMovePair(i,j){
+ const q=data?.state.queue;
+ return !!(q&&Number.isInteger(i)&&Number.isInteger(j)&&i!==j&&q[i]&&q[j]&&ready(q[i])&&ready(q[j])&&permitted(...q[i],...q[j]));
+}
 function canSolo(n){return !!(n&&slotOf(n)&&!absent(n)&&permitted(n))}
 function eligible(n){return canSolo(n)||data.state.queue.flat().some(b=>canSwap(n,b))}
 function renderSoloDock(){
@@ -292,7 +303,7 @@ function stageSolo(n){
  $('soloDrop').scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'nearest'});
 }
 function updateSelection(){
- $('editText').textContent=selected?'Đã chọn '+names[selected]+'. Chạm tên khác hoặc ô Tự đổ.':(data.state.queue.flat().some(eligible)?'Kéo hoặc chạm tên để đổi cặp / tự đổ.':'Không còn lượt phù hợp để chỉnh.');
+ $('editText').textContent=selected?'Đã chọn '+names[selected]+'. Chạm tên khác hoặc ô Tự đổ.':(data.state.queue.flat().some(eligible)?'Kéo tên để đổi người · Kéo ⠿ để đổi lượt.':'Không còn lượt phù hợp để chỉnh.');
  $('clearSelection').classList.toggle('hidden',!selected);
  $('queue').querySelectorAll('[data-swap-person]').forEach(b=>{
   const n=b.dataset.swapPerson;b.classList.toggle('selected',n===selected);b.classList.toggle('solo-selected',n===soloDraft?.person);b.classList.toggle('candidate',!!selected&&canSwap(selected,n));b.setAttribute('aria-pressed',String(n===selected));
@@ -344,11 +355,11 @@ function renderQueue(){
  $('queue').innerHTML=s.queue.map((q,i)=>{
   const w=!ready(q),v=q.filter(absent),active=p===q;
   const up=i>0&&ready(q)&&ready(s.queue[i-1])&&permitted(...q,...s.queue[i-1]);const down=i<s.queue.length-1&&ready(q)&&ready(s.queue[i+1])&&permitted(...q,...s.queue[i+1]);
-  const key=q.slice().sort().join('');
+  const key=q.slice().sort().join('');const canDragPair=s.queue.some((_,j)=>canMovePair(i,j));
   const stateText=v.length?'Vắng '+label(v):q.length===1?'Còn một người':active?'Đến lượt':'';
   if(!editing)return '<div data-pair-key="'+key+'" class="turn '+(w?'waiting':active?'now':'')+'"><span class="num">'+(i+1)+'</span>'+avatars(q)+'<div class="detail"><b>'+esc(label(q))+'</b>'+(stateText?'<small>'+esc(stateText)+'</small>':'')+'</div>'+(active?'<span class="turn-end">●</span>':w?'<span class="turn-end">Chờ</span>':'')+'</div>';
   const chips=q.map(n=>'<button type="button" data-swap-person="'+n+'" aria-label="Đổi '+esc(names[n])+'" aria-pressed="false" '+(!eligible(n)?'disabled':'')+' class="person-chip '+(!eligible(n)?'unavailable':'')+'"><span class="avatar '+(absent(n)?'absent':'')+'" style="--av:'+COLORS[n.charCodeAt(0)-65]+'">'+esc(initials(n))+'</span><span class="nm">'+esc(names[n])+'</span>'+(absent(n)?'<span class="away">Vắng</span>':'')+'</button>').join('')+(q.length===1?'<span class="empty-slot">Lẻ</span>':'');
-  return '<div data-pair-key="'+key+'" class="turn edit-row '+(w?'waiting':active?'now':'')+'"><span class="num">'+(i+1)+'</span><div class="pair-chips">'+chips+'</div><div class="move-stack"><button data-action="move" data-index="'+i+'" data-direction="-1" data-allowed="'+up+'" '+(!up?'disabled':'')+' aria-label="Đưa lượt lên">↑</button><button data-action="move" data-index="'+i+'" data-direction="1" data-allowed="'+down+'" '+(!down?'disabled':'')+' aria-label="Đưa lượt xuống">↓</button></div></div>';
+  return '<div data-pair-key="'+key+'" data-pair-index="'+i+'" class="turn edit-row '+(w?'waiting':active?'now':'')+'"><button type="button" class="pair-grip" data-pair-grip="'+i+'" '+(!canDragPair?'disabled':'')+' aria-label="Kéo cả lượt '+(i+1)+' của '+esc(label(q))+'" title="Kéo cả cặp để đổi lượt"><span class="num">'+(i+1)+'</span><svg aria-hidden="true" viewBox="0 0 18 24"><circle cx="6" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><div class="pair-chips">'+chips+'</div><div class="move-stack"><button data-action="move" data-index="'+i+'" data-direction="-1" data-allowed="'+up+'" '+(!up?'disabled':'')+' aria-label="Đưa lượt lên">↑</button><button data-action="move" data-index="'+i+'" data-direction="1" data-allowed="'+down+'" '+(!down?'disabled':'')+' aria-label="Đưa lượt xuống">↓</button></div></div>';
  }).join('');
  if(selected&&!slotOf(selected))selected=null;updateSelection();syncWriteLock();
 }
@@ -376,20 +387,21 @@ function previewSwap(a,b){
 $('swapDialog').addEventListener('close',()=>{swapDraft=null});
 function tapPerson(n){if(!editing||!eligible(n))return;if(!selected){selected=n;updateSelection()}else if(selected===n){selected=null;updateSelection()}else if(canSwap(selected,n))previewSwap(selected,n);else {selected=n;updateSelection();}}
 const ghost=$('dragGhost'),exchangeGhosts=new Map();
-function clearGhost(){if(ghostAnimation){ghostAnimation.cancel();ghostAnimation=null}ghost.classList.add('hidden');ghost.innerHTML=''}
+function clearGhost(){ghost.classList.remove('pair-ghost');if(ghostAnimation){ghostAnimation.cancel();ghostAnimation=null}ghost.classList.add('hidden');ghost.innerHTML=''}
 function destroyExchange(entry){
- if(entry.animation)entry.animation.cancel();entry.el.remove();entry.target.classList.remove('exchange-displaced');
+ if(entry.animation)entry.animation.cancel();entry.el.remove();entry.target.classList.remove('exchange-displaced','pair-displaced');
  if(exchangeGhosts.get(entry.target)===entry)exchangeGhosts.delete(entry.target);
 }
 function clearExchanges(){[...exchangeGhosts.values()].forEach(destroyExchange)}
 function resetDrag(keepGhost=false){
  cancelAnimationFrame(dragFrame);dragFrame=0;
- if(drag){const d=drag;drag=null;d.source.classList.remove('drag-source');if(d.source.hasPointerCapture?.(d.pointer))d.source.releasePointerCapture(d.pointer)}
+ if(drag){const d=drag;drag=null;d.source.classList.remove('drag-source','pair-source');if(d.capture.hasPointerCapture?.(d.pointer))d.capture.releasePointerCapture(d.pointer)}
  clearExchanges();
- $('queue').querySelectorAll('.drop-target,.drag-target-candidate,.exchange-displaced').forEach(el=>el.classList.remove('drop-target','drag-target-candidate','exchange-displaced'));
+ $('queue').querySelectorAll('.drop-target,.drag-target-candidate,.exchange-displaced,.pair-source,.pair-candidate,.pair-hover,.pair-displaced').forEach(el=>el.classList.remove('drop-target','drag-target-candidate','exchange-displaced','pair-source','pair-candidate','pair-hover','pair-displaced'));
  document.body.classList.remove('solo-dragging');$('soloDrop').classList.remove('solo-hover');
  if(!keepGhost)clearGhost();
 }
+const targetPair=(x,y)=>document.elementFromPoint(x,y)?.closest('[data-pair-index]');
 const targetPerson=(x,y)=>document.elementFromPoint(x,y)?.closest('[data-swap-person]');
 const overSolo=(x,y)=>!!document.elementFromPoint(x,y)?.closest('#soloDrop');
 function ghostTransform(x,y,lift=true){
@@ -407,13 +419,22 @@ function slideExchange(entry,destination,retire=false){
 function showExchange(target){
  let entry=exchangeGhosts.get(target);
  if(!entry){
-  const rect=target.getBoundingClientRect(),el=document.createElement('div');el.className='drag-ghost exchange-ghost';el.setAttribute('aria-hidden','true');el.innerHTML=target.innerHTML;
+  const rect=target.getBoundingClientRect(),el=document.createElement('div');el.className='drag-ghost exchange-ghost'+(drag.pair?' pair-ghost':'');el.setAttribute('aria-hidden','true');el.innerHTML=target.innerHTML;
   Object.assign(el.style,{width:rect.width+'px',height:rect.height+'px',transform:rectTransform(target)});
   document.body.appendChild(el);entry={el,target,animation:null};exchangeGhosts.set(target,entry);
  }
- target.classList.add('exchange-displaced');slideExchange(entry,drag.source);drag.exchange=entry;
+ target.classList.add(drag.pair?'pair-displaced':'exchange-displaced');slideExchange(entry,drag.source);drag.exchange=entry;
 }
 function highlightTarget(x,y){
+ if(drag?.pair){
+  const t=targetPair(x,y),valid=t&&canMovePair(drag.index,Number(t.dataset.pairIndex))?t:null;
+  if(drag.target===valid)return;
+  if(drag.target)drag.target.classList.remove('pair-hover');
+  if(drag.exchange){slideExchange(drag.exchange,drag.exchange.target,true);drag.exchange=null}
+  drag.target=valid;
+  if(valid){valid.classList.add('pair-hover');showExchange(valid);if(navigator.vibrate)navigator.vibrate(8)}
+  return;
+ }
  const solo=!!(drag&&canSolo(drag.person)&&overSolo(x,y));$('soloDrop').classList.toggle('solo-hover',solo);
  const target=solo?null:targetPerson(x,y),valid=drag&&target&&canSwap(drag.person,target.dataset.swapPerson)?target:null;
  if(drag?.target===valid)return;
@@ -425,23 +446,32 @@ function highlightTarget(x,y){
 function scrollWhileDragging(){
  if(!drag?.moved){dragFrame=0;return}
  const y=drag.lastY,top=65;const floating=document.body.classList.contains('solo-dragging');const bottom=floating?Math.min(window.innerHeight-88,$('soloDrop').getBoundingClientRect().top-36):window.innerHeight-88;
- const step=overSolo(drag.lastX,y)?0:y<top?-Math.min(14,Math.ceil((top-y)/5)):y>bottom?Math.min(14,Math.ceil((y-bottom)/5)):0;
+ const step=!drag.pair&&overSolo(drag.lastX,y)?0:y<top?-Math.min(14,Math.ceil((top-y)/5)):y>bottom?Math.min(14,Math.ceil((y-bottom)/5)):0;
  if(step){const startY=window.scrollY;window.scrollBy(0,step);if(window.scrollY!==startY&&drag.exchange){const e=drag.exchange;if(e.animation)e.animation.cancel();e.animation=null;e.el.style.transform=rectTransform(drag.source)}}
  ghost.style.transform=ghostTransform(drag.lastX,drag.lastY,!reducedMotion());highlightTarget(drag.lastX,drag.lastY);
  dragFrame=requestAnimationFrame(scrollWhileDragging);
 }
 $('queue').addEventListener('pointerdown',e=>{
- const source=e.target.closest('[data-swap-person]');if(!editing||!source||source.disabled||busy||writeBlocked||Date.now()<motionUntil||!e.isPrimary||e.button!==0)return;
- clearGhost();clearExchanges();drag={source,person:source.dataset.swapPerson,pointer:e.pointerId,x:e.clientX,y:e.clientY,moved:false,target:null};source.setPointerCapture(e.pointerId);
+ const grip=e.target.closest('[data-pair-grip]'),chip=e.target.closest('[data-swap-person]'),capture=grip||chip;
+ if(!editing||!capture||capture.disabled||busy||loading||writeBlocked||drag||Date.now()<motionUntil||!e.isPrimary||e.button!==0)return;
+ const source=grip?grip.closest('[data-pair-index]'):chip;
+ clearGhost();clearExchanges();
+ drag={source,capture,pair:!!grip,index:grip?Number(grip.dataset.pairGrip):null,person:chip?.dataset.swapPerson,pointer:e.pointerId,x:e.clientX,y:e.clientY,moved:false,target:null};
+ capture.setPointerCapture(e.pointerId);
 });
 $('queue').addEventListener('pointermove',e=>{
  if(!drag||drag.pointer!==e.pointerId)return;
  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
  drag.lastX=e.clientX;drag.lastY=e.clientY;
  if(!drag.moved){
-  drag.moved=true;const r=drag.source.getBoundingClientRect();ghost.innerHTML=drag.source.innerHTML;ghost.style.width=r.width+'px';ghost.style.height=r.height+'px';ghost.style.transform=ghostTransform(e.clientX,e.clientY,!reducedMotion());ghost.classList.remove('hidden');
-  if(canSolo(drag.person)){const r=$('soloDrop').getBoundingClientRect(),nav=document.querySelector('.nav').getBoundingClientRect();if(r.top<0||r.bottom>nav.top-8)document.body.classList.add('solo-dragging')}
-  drag.source.classList.add('drag-source');$('queue').querySelectorAll('[data-swap-person]').forEach(el=>{if(canSwap(drag.person,el.dataset.swapPerson))el.classList.add('drag-target-candidate')});
+  drag.moved=true;const r=drag.source.getBoundingClientRect();ghost.classList.toggle('pair-ghost',drag.pair);ghost.innerHTML=drag.source.innerHTML;ghost.style.width=r.width+'px';ghost.style.height=r.height+'px';ghost.style.transform=ghostTransform(e.clientX,e.clientY,!reducedMotion());ghost.classList.remove('hidden');
+  if(!drag.pair&&canSolo(drag.person)){const r=$('soloDrop').getBoundingClientRect(),nav=document.querySelector('.nav').getBoundingClientRect();if(r.top<0||r.bottom>nav.top-8)document.body.classList.add('solo-dragging')}
+  if(drag.pair){
+   drag.source.classList.add('pair-source');
+   $('queue').querySelectorAll('[data-pair-index]').forEach(el=>{if(canMovePair(drag.index,Number(el.dataset.pairIndex)))el.classList.add('pair-candidate')});
+  }else{
+   drag.source.classList.add('drag-source');$('queue').querySelectorAll('[data-swap-person]').forEach(el=>{if(canSwap(drag.person,el.dataset.swapPerson))el.classList.add('drag-target-candidate')});
+  }
   if(navigator.vibrate)navigator.vibrate(12);
  }
  if(!dragFrame)dragFrame=requestAnimationFrame(scrollWhileDragging);
@@ -450,9 +480,14 @@ $('queue').addEventListener('pointerup',e=>{
  if(!drag||drag.pointer!==e.pointerId)return;const d=drag,t=targetPerson(e.clientX,e.clientY);
  if(!d.moved){resetDrag();return}
  suppressClickUntil=Date.now()+420;
- if(canSolo(d.person)&&overSolo(e.clientX,e.clientY)){resetDrag();stageSolo(d.person);return}
- const valid=t&&canSwap(d.person,t.dataset.swapPerson);
- if(valid){resetDrag();previewSwap(d.person,t.dataset.swapPerson);return}
+ if(d.pair){
+  const target=targetPair(e.clientX,e.clientY),j=target?Number(target.dataset.pairIndex):null;
+  if(canMovePair(d.index,j)){resetDrag();mutate({type:'move',index:d.index,direction:j-d.index});return}
+ }else{
+  if(canSolo(d.person)&&overSolo(e.clientX,e.clientY)){resetDrag();stageSolo(d.person);return}
+  const valid=t&&canSwap(d.person,t.dataset.swapPerson);
+  if(valid){resetDrag();previewSwap(d.person,t.dataset.swapPerson);return}
+ }
  const to=d.source.getBoundingClientRect(),from=ghostTransform(e.clientX,e.clientY,!reducedMotion()),end=ghostTransform(to.x+to.width/2,to.y+to.height/2,false);resetDrag(true);
  if(!reducedMotion()&&ghost.animate){const animation=ghost.animate([{transform:from,opacity:1},{transform:end,opacity:0.2}],{duration:210,easing:'cubic-bezier(.2,.8,.2,1)'});ghostAnimation=animation;animation.onfinish=()=>{if(ghostAnimation===animation)clearGhost()}}else clearGhost();
 });
@@ -524,13 +559,15 @@ async function exportLogs(){
  }catch(e){toast(e.message)}
 }
 document.addEventListener('click',async e=>{
- const b=e.target.closest('button');if(!b||b.disabled)return;
+ const b=e.target.closest('button');if(!b||b.disabled||Date.now()<suppressClickUntil&&!b.closest('dialog')&&b.closest('#queue'))return;
+ if(b.dataset.pairGrip!==undefined)return;
  if(b.dataset.swapPerson){if(!busy&&!writeBlocked&&Date.now()>=motionUntil&&Date.now()>=suppressClickUntil)tapPerson(b.dataset.swapPerson);return}
  if(b.dataset.tab){resetDrag();editing=true;selected=null;soloDraft=null;if(data)renderQueue();activeTab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['schedule','members','logs','admin'].forEach(x=>$(x).classList.toggle('hidden',x!==activeTab));if(activeTab==='logs')loadLogs(true);if(activeTab==='admin')loadAdmin();return}
  const type=b.dataset.action,n=b.dataset.person,p=data&&current();
  if(type==='refresh')return refresh(true);
  if(type==='logout'){if(pendingWrite)return;saveSession('');resetDrag();closeSwap();showLogin();return}
- if(type==='adminUnlock'){if(data?.me.id==='A'&&!data.me.admin){$('pinError').textContent='';$('adminPin').value='';$('adminDialog').showModal()}return}
+ if(type==='adminUnlock'){if(data?.me.id==='A'&&!data.me.admin){$('pinError').textContent='';$('adminPin').value='';$('adminPin').type='password';const toggle=actionButton('togglePin');toggle.textContent='Hiện PIN';toggle.setAttribute('aria-pressed','false');$('adminDialog').showModal()}return}
+ if(type==='togglePin'){const input=$('adminPin'),show=input.type==='password';input.type=show?'text':'password';b.textContent=show?'Ẩn PIN':'Hiện PIN';b.setAttribute('aria-pressed',String(show));return}
  if(type==='closeAdmin'){$('adminDialog').close();return}
  if(!data)return;
  switch(type){
