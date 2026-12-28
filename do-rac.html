@@ -49,7 +49,7 @@
 
 </section>
 <section id="members" class="hidden stack"><div class="card"><div class="headrow"><h2>Thành viên</h2><span class="chip status-good" id="presence"></span></div><div class="membergrid" id="membergrid"></div></div><details class="action-detail"><summary>Cặp gốc</summary><div class="inside"><div id="basePairs" class="queue"></div><p class="sub">Tự ghép lại sau mỗi vòng.</p></div></details></section>
-<section id="logs" class="hidden"><div class="card"><div class="headrow"><h2>Nhật ký</h2><button data-action="export" class="ghost">Xuất dữ liệu</button></div><div id="loglist"></div><button id="moreLogs" class="ghost hidden" data-action="moreLogs">Xem thêm</button></div></section>
+<section id="logs" class="hidden"><div class="card"><div class="headrow"><h2>Nhật ký</h2><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button data-action="export" class="primary">↓ Excel</button><button data-action="exportJson" class="ghost" title="Sao lưu dữ liệu JSON">JSON</button></div></div><div id="loglist"></div><button id="moreLogs" class="ghost hidden" data-action="moreLogs">Xem thêm</button></div></section>
 <section id="admin" class="hidden"><div class="card"><h2>Quản lý phòng</h2><p class="sub">Quyền quản trị mở bằng PIN riêng. Đăng xuất để khóa lại.</p><div class="divider"></div><h3>Sửa thao tác nhầm</h3><p class="sub" id="adminUndoText">Chỉ hoàn tác thay đổi mới nhất. Nhật ký được giữ nguyên.</p><div class="actions"><button class="warn" data-action="undo">↶ Hoàn tác thao tác gần nhất</button></div><div class="divider"></div><h3>Ảnh đại diện thành viên</h3><p class="sub">Đổi hoặc xóa ảnh từng người.</p><div id="adminAvatars" class="membergrid"></div></div></section>
 <div class="footer"><button data-action="refresh">↻ Tải lại</button><button id="adminUnlock" data-action="adminUnlock" class="hidden">Mở quản trị</button><button data-action="logout">Đổi tên / đăng xuất</button></div>
 <nav class="nav" aria-label="Các màn hình"><div class="tabs">
@@ -667,10 +667,76 @@ async function mutate(action){
   if(refreshLogs)loadLogs(true);
  }
 }
-async function exportLogs(){
- try{let items=[],before=null;do{const {res,json}=await request('logs'+(before?'?before='+before:''));if(!res.ok)throw new Error(json.error);items.push(...json.items);before=json.next}while(before);
- const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),room:data.state,people:data.members,logs:items},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='phong8-nhatky.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+// Small, self-contained OpenXML writer. All text is stored as inline strings (not formulas).
+function buildRoomWorkbook(snapshot,items,exportedAt=new Date()){
+ const s=snapshot.state, people=snapshot.members, by=Object.fromEntries(people.map(p=>[p.id,p.name]));
+ const nm=id=>by[id]||id, list=ids=>(ids||[]).map(nm).join(' + ');
+ const when=v=>new Date(v).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour12:false});
+ const stats=[['Tên','Công chính','Hỗ trợ','Tổng lượt làm','Vòng hiện tại','Trạng thái','Có mặt']];
+ for(const p of people){const n=p.id;stats.push([p.name,s.totals[n],s.extra[n],s.totals[n]+s.extra[n],s.round,s.done.includes(n)?'Đã xong':'Chưa xong',s.absent.includes(n)?'Vắng':'Có mặt'])}
+ const queue=[['Vòng','Thứ tự','Người 1','Người 2','Trạng thái','Vắng','Xuất lúc']];
+ const current=s.queue.findIndex(q=>q.length===2&&q.every(n=>!s.absent.includes(n)));
+ s.queue.forEach((q,i)=>queue.push([s.round,i+1,nm(q[0]),q[1]?nm(q[1]):'',i===current?'Đến lượt':q.length===1?'Lẻ':q.some(n=>s.absent.includes(n))?'Chờ đủ người':'Chờ lượt',list(q.filter(n=>s.absent.includes(n))),when(exportedAt)]));
+ s.done.forEach(n=>queue.push([s.round,'',nm(n),'','Đã xong',s.absent.includes(n)?nm(n):'',when(exportedAt)]));
+ const log=[['Thời gian (VN)','Vòng','Người thao tác','Nội dung','Thành viên liên quan','Mã nhật ký']];
+ for(const l of items)log.push([when(l.at),l.round,nm(l.actor),l.text,list(l.members),l.seq]);
+ const sheets=[{name:'Thống kê',rows:stats,widths:[19,15,15,18,16,17,14]},{name:'Lịch hiện tại',rows:queue,widths:[10,11,18,18,20,24,25]},{name:'Nhật ký',rows:log,widths:[24,10,19,68,32,16]}];
+ const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ const x=v=>String(v??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+ const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+ const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ const relNs='http://schemas.openxmlformats.org/package/2006/relationships';
+ const cell=(v,r,c)=>{const ref=String.fromCharCode(65+c)+r,style=r===1?' s="1"':' s="2"';return typeof v==='number'&&Number.isFinite(v)?'<c r="'+ref+'"'+style+'><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"'+style+'><is><t xml:space="preserve">'+x(v)+'</t></is></c>'};
+ const files={
+ '[Content_Types].xml':xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>',
+ '_rels/.rels':xml+'<Relationships xmlns="'+relNs+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+ 'xl/workbook.xml':xml+'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets>'+sheets.map((sh,i)=>'<sheet name="'+x(sh.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>',
+ 'xl/_rels/workbook.xml.rels':xml+'<Relationships xmlns="'+relNs+'">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId4" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>',
+ 'xl/styles.xml':xml+'<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17694A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'
+ };
+ sheets.forEach((sh,i)=>{
+ const last=String.fromCharCode(64+sh.rows[0].length)+sh.rows.length;
+ files['xl/worksheets/sheet'+(i+1)+'.xml']=xml+'<worksheet xmlns="'+ns+'"><dimension ref="A1:'+last+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="20"/><cols>'+sh.widths.map((w,c)=>'<col min="'+(c+1)+'" max="'+(c+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+sh.rows.map((row,r)=>'<row r="'+(r+1)+'"'+(r===0?' ht="28" customHeight="1"':'')+'>'+row.map((v,c)=>cell(v,r+1,c)).join('')+'</row>').join('')+'</sheetData><autoFilter ref="A1:'+last+'"/></worksheet>';
+ });
+ return zipRoomFiles(files);
+}
+function zipRoomFiles(files){
+ const enc=new TextEncoder(), table=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
+ const crc=bytes=>{let c=0xffffffff;for(const b of bytes)c=table[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0};
+ const local=[],central=[];let offset=0,csize=0;
+ const head=n=>{const a=new Uint8Array(n);const v=new DataView(a.buffer);return {a,u:(o,x)=>v.setUint16(o,x,true),d:(o,x)=>v.setUint32(o,x,true)}};
+ for(const [name,text] of Object.entries(files)){
+  const n=enc.encode(name),b=enc.encode(text),sum=crc(b),h=head(30),c=head(46);
+  h.d(0,0x04034b50);h.u(4,20);h.u(6,0x800);h.u(12,33);h.d(14,sum);h.d(18,b.length);h.d(22,b.length);h.u(26,n.length);
+  c.d(0,0x02014b50);c.u(4,20);c.u(6,20);c.u(8,0x800);c.u(14,33);c.d(16,sum);c.d(20,b.length);c.d(24,b.length);c.u(28,n.length);c.d(42,offset);
+  local.push(h.a,n,b);central.push(c.a,n);offset+=h.a.length+n.length+b.length;csize+=c.a.length+n.length;
+ }
+ const end=head(22),count=Object.keys(files).length;end.d(0,0x06054b50);end.u(8,count);end.u(10,count);end.d(12,csize);end.d(16,offset);
+ return new Blob([...local,...central,end.a],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+let exporting=false;
+async function exportLogs(format='xlsx'){
+ if(exporting||!data||pendingWrite||writeBlocked)return;
+ const session=sessionToken,buttons=[...document.querySelectorAll('[data-action="export"],[data-action="exportJson"]')],button=buttons[format==='json'?1:0],old=button.innerHTML;
+ exporting=true;buttons.forEach(b=>b.disabled=true);button.innerHTML=spinner+' Đang tải';
+ try{
+  const st=await request('state');if(session!==sessionToken)return;
+  if(!st.res.ok||!st.json.state)throw Error(st.json.error||'Không tải được lịch.');
+  const snapshot=st.json,exportedAt=new Date();let items=[],before=null;
+  do{
+   const {res,json}=await request('logs'+(before?'?before='+before:''));
+   if(session!==sessionToken)return;
+   if(!res.ok||!Array.isArray(json.items))throw Error(json.error||'Không tải được nhật ký.');
+   const next=json.next;if(next&&before&&next>=before)throw Error('Nhật ký không hợp lệ.');
+   items.push(...json.items.filter(l=>l.revision==null||l.revision<=snapshot.revision));before=next;
+  }while(before);
+  const blob=format==='json'?new Blob([JSON.stringify({exportedAt:exportedAt.toISOString(),room:snapshot.state,people:snapshot.members,logs:items},null,2)],{type:'application/json'}):buildRoomWorkbook(snapshot,items,exportedAt);
+  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(exportedAt);
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='phong8-'+day+'.'+format;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  toast('Đã xuất '+(format==='json'?'JSON':'Excel')+'.');
  }catch(e){toast(e.message)}
+ finally{exporting=false;button.innerHTML=old;buttons.forEach(b=>b.disabled=false)}
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||b.disabled||Date.now()<suppressClickUntil&&!b.closest('dialog')&&b.closest('#queue'))return;
@@ -717,6 +783,7 @@ document.addEventListener('click',async e=>{
  case 'undo':if(!data.me.admin||!undoInfo?.canAdminUndo||undoInfo.revision!==data.revision||busy||writeBlocked)return;if(confirm('Phục hồi trạng thái trước thay đổi lịch gần nhất? Nhật ký cũ vẫn được giữ.'))return mutate({type});break;
  case 'moreLogs':return loadLogs(false);
  case 'export':return exportLogs();
+ case 'exportJson':return exportLogs('json');
 
  }
 });
